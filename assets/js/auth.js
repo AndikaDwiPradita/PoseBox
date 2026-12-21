@@ -1,238 +1,98 @@
 /**
- * auth.js - Shared auth & UI state (Supabase Auth version)
- * Dipakai di semua halaman agar tidak ada duplikasi logika.
+ * PoseBox shared authentication.
+ * Supabase session is the source of truth; localStorage user data is display cache only.
  */
 (function () {
   'use strict';
-
-  const STORAGE_KEYS = {
-    tema: 'tema',
-    customTemplates: 'customTemplates',
-    savedStrips: 'savedStrips',
-    activities: 'activities'
+  const AUTH_PATHS = ['/pages/auth/login.html', '/pages/auth/register.html'];
+  const isAuthPage = AUTH_PATHS.includes(location.pathname);
+  const safeRedirect = (value) => {
+    if (!value || !value.startsWith('/') || value.startsWith('//') || value.startsWith('/pages/auth/')) return '/index.html';
+    return value;
   };
-
-  // Get user from localStorage (populated via session recovery)
-  function getUser() {
-    try {
-      return JSON.parse(localStorage.getItem('user') || 'null');
-    } catch (e) {
-      return null;
-    }
-  }
-
-  // Check if user is logged in
-  function isLoggedIn() {
-    return !!getUser();
-  }
-
-  // Get user role (default free since profiles table has no role column)
-  function getRole() {
-    const user = getUser();
-    return user && user.role ? user.role : 'free';
-  }
-
-  // Logout function - signs out from Supabase
+  const getUser = () => { try { return JSON.parse(localStorage.getItem('user') || 'null'); } catch (_) { return null; } };
+  const getDisplayName = user => user ? ([user.first_name,user.last_name].filter(Boolean).join(' ').trim() || user.email?.split('@')[0] || 'User') : 'Guest';
+  const getAvatar = user => user?.avatar_url || '/assets/img/default-avatar.png';
+  const getRole = () => getUser()?.role || 'free';
+  const applyTheme = () => {
+    const theme = localStorage.getItem('tema') === 'creammaroon' ? 'creammaroon' : 'pink';
+    document.body.classList.remove('tema-pink','tema-creammaroon');
+    document.body.classList.add('tema-' + theme);
+  };
   async function logout(redirectTo) {
-    const { error } = await window.supabaseClient.auth.signOut();
-    if (error) {
-      console.error('Logout error:', error.message);
-    }
+    try { await window.supabaseClient.auth.signOut(); }
+    catch (error) { console.error('Logout error:', error); }
     localStorage.removeItem('user');
-    window.location.href = redirectTo || '/index.html';
+    location.replace(redirectTo || '/pages/auth/login.html');
   }
-
-  // Get display name from user
-  function getDisplayName(user) {
-    if (!user) return 'Guest';
-    const full = [user.first_name, user.last_name].filter(Boolean).join(' ').trim();
-    if (full) return full;
-    if (user.first_name) return user.first_name;
-    return user.email ? user.email.split('@')[0] : 'User';
-  }
-
-  // Get avatar URL
-  function getAvatar(user) {
-    if (user && user.avatar_url) return user.avatar_url;
-    return '/assets/img/default-avatar.png';
-  }
-
-  // Apply saved theme
-  function applyTheme() {
-    const saved = localStorage.getItem(STORAGE_KEYS.tema) || 'pink';
-    document.body.classList.remove('tema-pink', 'tema-creammaroon');
-    document.body.classList.add(saved === 'creammaroon' ? 'tema-creammaroon' : 'tema-pink');
-  }
-
-  // Update navbar UI based on auth state
-  function updateNavbarUI() {
-    const user = getUser();
-    const loggedIn = isLoggedIn();
-
+  function updateUI(user) {
     const authSection = document.getElementById('authSection');
     const userSection = document.getElementById('userSection');
-    const navAvatar = document.getElementById('navAvatar');
-    const navUserName = document.getElementById('navUserName');
-
-    if (authSection) authSection.style.display = loggedIn ? 'none' : 'flex';
-    if (userSection) userSection.style.display = loggedIn ? 'flex' : 'none';
-
-    if (loggedIn) {
-      if (navAvatar) navAvatar.src = getAvatar(user);
-      if (navUserName) navUserName.textContent = getDisplayName(user);
+    if (authSection) authSection.style.display = user ? 'none' : 'flex';
+    if (userSection) userSection.style.display = user ? 'flex' : 'none';
+    if (user) {
+      const avatar = document.getElementById('navAvatar'); if (avatar) avatar.src = getAvatar(user);
+      const name = document.getElementById('navUserName'); if (name) name.textContent = getDisplayName(user);
     }
-  }
-
-  // Update sidebar UI
-  function updateSidebarUI() {
-    const user = getUser();
-    const loggedIn = isLoggedIn();
     const role = getRole();
-
-    const sidebarAvatar = document.getElementById('sidebarAvatar');
-    const sidebarName = document.getElementById('sidebarName');
-    const sidebarRole = document.getElementById('sidebarRole');
-    const freeMenu = document.getElementById('freeMenu');
-    const premiumMenu = document.getElementById('premiumMenu');
-    const professionalMenu = document.getElementById('professionalMenu');
-
-    if (sidebarAvatar) sidebarAvatar.src = getAvatar(user);
-    if (sidebarName) sidebarName.textContent = getDisplayName(user);
-
-    if (sidebarRole) {
-      const label = role.charAt(0).toUpperCase() + role.slice(1);
-      sidebarRole.textContent = label;
-      sidebarRole.className = 'role-badge ' + (role !== 'free' ? role : '');
-    }
-
-    // Menu visibility based on role
-    if (freeMenu) {
-      freeMenu.style.display = (role === 'free') ? 'block' : 'none';
-    }
-    if (premiumMenu) {
-      // premium features visible to premium/professional (and keep visible by default for demo)
-      premiumMenu.style.display = 'block';
-    }
-    if (professionalMenu) {
-      professionalMenu.style.display = (role === 'professional' || role === 'premium') ? 'block' : 'none';
-    }
-
-    // Logout link behavior
+    const sideAvatar = document.getElementById('sidebarAvatar'); if (sideAvatar) sideAvatar.src = getAvatar(user);
+    const sideName = document.getElementById('sidebarName'); if (sideName) sideName.textContent = getDisplayName(user);
+    const sideRole = document.getElementById('sidebarRole'); if (sideRole) sideRole.textContent = role[0].toUpperCase()+role.slice(1);
+    const free = document.getElementById('freeMenu'); if (free) free.style.display = role === 'free' ? 'block' : 'none';
+    const premium = document.getElementById('premiumMenu'); if (premium) premium.style.display = role === 'free' ? 'none' : 'block';
+    const professional = document.getElementById('professionalMenu'); if (professional) professional.style.display = ['professional','premium'].includes(role) ? 'block' : 'none';
     const logoutBtn = document.getElementById('logoutBtn');
-    if (logoutBtn) {
-      logoutBtn.onclick = function (e) {
-        e.preventDefault();
-        if (confirm('Yakin mau logout?')) logout('/index.html');
-      };
-      // hide logout for guests
-      logoutBtn.style.display = loggedIn ? 'flex' : 'none';
-    }
+    if (logoutBtn) { logoutBtn.style.display = user ? 'flex' : 'none'; logoutBtn.onclick = e => { e.preventDefault(); if (confirm('Yakin mau logout?')) logout(); }; }
   }
-
   function initSidebarToggle() {
-    const hamburger = document.getElementById('hamburgerBtn');
-    const sidebar = document.getElementById('sidebar');
-    const overlay = document.getElementById('sidebarOverlay');
-    const closeBtn = document.getElementById('closeSidebar');
-
-    if (hamburger && sidebar && overlay) {
-      hamburger.addEventListener('click', function () {
-        sidebar.classList.toggle('open');
-        overlay.classList.toggle('active');
-      });
-    }
-    if (closeBtn && sidebar && overlay) {
-      closeBtn.addEventListener('click', function () {
-        sidebar.classList.remove('open');
-        overlay.classList.remove('active');
-      });
-    }
-    if (overlay && sidebar) {
-      overlay.addEventListener('click', function () {
-        sidebar.classList.remove('open');
-        overlay.classList.remove('active');
-      });
-    }
+    const sidebar = document.getElementById('sidebar'), overlay = document.getElementById('sidebarOverlay');
+    document.getElementById('hamburgerBtn')?.addEventListener('click', () => { sidebar?.classList.toggle('open'); overlay?.classList.toggle('active'); });
+    const close = () => { sidebar?.classList.remove('open'); overlay?.classList.remove('active'); };
+    document.getElementById('closeSidebar')?.addEventListener('click', close);
+    overlay?.addEventListener('click', close);
   }
-
-  function checkAuth() {
-    const path = window.location.pathname;
-    const isAuthPage = path.includes('/pages/auth/login.html') || path.includes('/pages/auth/register.html');
-    if (!isLoggedIn() && !isAuthPage) {
-      // Ambil URL yang dimaksud, dan tambahkan parameter redirect
-      const currentPath = window.location.pathname + window.location.search;
-      window.location.href = '/pages/auth/login.html?redirect=' + encodeURIComponent(currentPath);
-    }
-  }
-
-  function initGlobalUI() {
-    checkAuth();
-    applyTheme();
-    initSidebarToggle();
-    updateNavbarUI();
-    updateSidebarUI();
-  }
-
-  // Initialize auth state from Supabase session
   async function initAuthState() {
-    const { data: { session }, error } = await window.supabaseClient.auth.getSession();
-    
-    if (session && session.user) {
-      // Fetch user profile from profiles table
-      const { data: profile, error: profileError } = await window.supabaseClient
-        .from('profiles')
-        .select('*')
-        .eq('id', session.user.id)
-        .single();
-      
-      // Merge session user with profile data
-      const user = {
-        id: session.user.id,
-        email: session.user.email,
-        avatar_url: profile?.avatar_url || '/assets/img/default-avatar.png',
-        role: profile?.role || 'free',
-        ...profile
-      };
-      
-      localStorage.setItem('user', JSON.stringify(user));
-    } else {
-      localStorage.removeItem('user');
+    try {
+      if (!window.supabaseClient?.auth) throw new Error('Supabase client belum berhasil dimuat.');
+      const { data, error } = await window.supabaseClient.auth.getSession();
+      if (error) throw error;
+      const session = data?.session;
+      if (!session && !isAuthPage) {
+        localStorage.removeItem('user');
+        const target = location.pathname + location.search + location.hash;
+        location.replace('/pages/auth/login.html?redirect=' + encodeURIComponent(target));
+        return;
+      }
+      if (session?.user) {
+        let profile = null;
+        try {
+          const result = await window.supabaseClient.from('profiles').select('*').eq('id', session.user.id).maybeSingle();
+          if (!result.error) profile = result.data;
+          else console.warn('Profile lookup failed; using auth user:', result.error.message);
+        } catch (error) { console.warn('Profile lookup failed:', error); }
+        const user = { ...profile, id: session.user.id, email: session.user.email, avatar_url: profile?.avatar_url || '/assets/img/default-avatar.png', role: profile?.role || 'free' };
+        localStorage.setItem('user', JSON.stringify(user));
+        if (isAuthPage) { location.replace(safeRedirect(new URLSearchParams(location.search).get('redirect'))); return; }
+        updateUI(user);
+      } else {
+        localStorage.removeItem('user');
+        updateUI(null);
+      }
+      if (!isAuthPage) { applyTheme(); initSidebarToggle(); }
+      document.documentElement.classList.remove('auth-pending');
+      document.documentElement.classList.add('auth-ready');
+    } catch (error) {
+      console.error('Auth initialization failed:', error);
+      document.documentElement.classList.remove('auth-pending');
+      document.documentElement.classList.add('auth-ready');
+      if (!isAuthPage) {
+        document.body.innerHTML = '<main style="max-width:560px;margin:12vh auto;padding:24px;font:16px sans-serif"><h2>PoseBox tidak dapat memverifikasi sesi</h2><p>Periksa koneksi internet dan konfigurasi Supabase, lalu muat ulang halaman.</p><a href="/pages/auth/login.html">Kembali ke Login</a></main>';
+      } else {
+        const message = document.getElementById('authMessage');
+        if (message) message.textContent = 'Layanan autentikasi belum dapat dihubungi. Periksa koneksi dan coba muat ulang.';
+      }
     }
-    
-    initGlobalUI();
   }
-
-  // Set user in localStorage and update UI (called after login/register)
-  function setUser(user) {
-    localStorage.setItem('user', JSON.stringify(user));
-    initGlobalUI();
-  }
-
-  // Expose to global for inline handlers / other scripts
-  window.PBAuth = {
-    STORAGE_KEYS,
-    getUser,
-    isLoggedIn,
-    getRole,
-    logout,
-    getDisplayName,
-    getAvatar,
-    applyTheme,
-    updateNavbarUI,
-    updateSidebarUI,
-    initSidebarToggle,
-    initGlobalUI,
-    initAuthState,
-    setUser
-  };
-
-  // Panggil checkAuth secara langsung agar redirect terjadi SECEPATNYA sebelum render
-  checkAuth();
-
-  // Auto initialize auth state saat DOM ready
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initAuthState);
-  } else {
-    initAuthState();
-  }
+  window.PBAuth = { getUser, getRole, getDisplayName, getAvatar, applyTheme, logout, initAuthState, ready: null };
+  window.PBAuth.ready = initAuthState();
 })();
