@@ -1,12 +1,13 @@
 (function () {
-  const form = document.getElementById('registerForm'), message = document.getElementById('authMessage');
+  const form = document.getElementById('registerForm');
+  const message = document.getElementById('registerMessage') || form?.querySelector('.message');
   const submit = form?.querySelector('button[type="submit"]');
   form?.addEventListener('submit', async event => {
     event.preventDefault();
-    const fullName = document.getElementById('fullName').value.trim();
-    const email = document.getElementById('email').value.trim();
-    const password = document.getElementById('password').value;
-    const confirm = document.getElementById('confirmPassword').value;
+    const fullName = form.querySelector('#registerFullName, #fullName').value.trim();
+    const email = form.querySelector('#registerEmail, #email').value.trim();
+    const password = form.querySelector('#registerPassword, #password').value;
+    const confirm = form.querySelector('#confirmPassword').value;
     if (password.length < 8) { message.textContent = 'Password minimal 8 karakter.'; return; }
     if (password !== confirm) { message.textContent = 'Konfirmasi password tidak sama.'; return; }
     submit.disabled = true; submit.textContent = 'Membuat akun…'; message.textContent = '';
