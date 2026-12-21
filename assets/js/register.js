@@ -17,7 +17,7 @@
       if (error) throw error;
       if (data.session) {
         message.textContent = 'Akun berhasil dibuat. Mengalihkan…';
-        location.replace('/index.html');
+        location.replace('/photobooth.html');
       } else {
         message.textContent = 'Pendaftaran berhasil. Periksa email untuk konfirmasi, lalu login.';
         submit.disabled = false; submit.textContent = 'Buat akun';
