@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="id" class="auth-pending">
+<html lang="id">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -7,36 +7,31 @@
   <title>Login & Register — PoseBox</title>
   <link rel="stylesheet" href="/assets/css/auth.css">
   <style>
-    html.auth-pending body{visibility:hidden}
-    body{display:block;padding:clamp(16px,4vw,40px)}
-    .home-shell{width:min(100%,1040px);margin:0 auto}
-    .home-brand{display:block;text-align:center;font-size:32px;font-weight:850;letter-spacing:-1px;color:#a43e6c;text-decoration:none;margin:8px 0 10px}
-    .home-intro{text-align:center;color:#806b75;margin:0 0 28px}
-    .auth-panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;align-items:start}
-    .auth-panel{min-width:0}
-    .auth-panel .auth-card{height:100%}
-    .auth-panel h2{font-size:24px;margin:0 0 8px}
-    .auth-panel .muted{line-height:1.5}
-    .auth-panel .switch{margin-top:18px}
-    @media(max-width:760px){.auth-panels{grid-template-columns:1fr;max-width:480px;margin:0 auto}.home-intro{margin-bottom:22px}}
+    body{display:block;padding:clamp(12px,3vw,32px)}
+    .home-shell{width:min(100%,980px);margin:0 auto}
+    .home-brand{display:block;text-align:center;font-size:30px;font-weight:800;color:#a43e6c;text-decoration:none;margin:8px 0 10px}
+    .home-intro{text-align:center;color:#806b75;margin:0 0 20px}
+    .auth-pages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+    .auth-page{display:block;width:100%;border:0;background:transparent}
+    .login-page{height:570px}
+    .register-page{height:700px}
+    @media(max-width:760px){
+      .auth-pages{grid-template-columns:minmax(0,1fr);max-width:480px;margin:0 auto}
+      .login-page{height:570px}
+      .register-page{height:700px}
+    }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="/assets/js/supabaseClient.js"></script>
   <script>
     (async function(){
       try {
-        const client=window.supabaseClient;
-        if(!client?.auth) throw new Error('Supabase client unavailable');
-        const {data,error}=await client.auth.getSession();
+        const {data,error}=await window.supabaseClient.auth.getSession();
         if(error) throw error;
-        if(data?.session){location.replace('/photobooth.html');return;}
+        if(data && data.session) location.replace('/photobooth.html');
       } catch(error) {
         console.error('PoseBox session check failed:',error);
-        const status=document.getElementById('homeStatus');
-        if(status) status.textContent='Tidak dapat memeriksa sesi. Periksa koneksi internet lalu coba lagi.';
       }
-      document.documentElement.classList.remove('auth-pending');
-      document.documentElement.classList.add('auth-ready');
     })();
   </script>
 </head>
@@ -44,39 +39,10 @@
   <main class="home-shell">
     <a class="home-brand" href="/">PoseBox</a>
     <p class="home-intro">Masuk ke akunmu atau buat akun baru untuk mulai menggunakan PhotoBooth.</p>
-    <div class="auth-panels">
-      <section class="auth-panel" aria-labelledby="loginHeading">
-        <div class="auth-card">
-          <h2 id="loginHeading">Selamat datang kembali</h2>
-          <p class="muted">Masuk untuk melanjutkan ke PhotoBooth.</p>
-          <form id="loginForm">
-            <div class="field"><label for="loginEmail">Email</label><input id="loginEmail" type="email" autocomplete="email" placeholder="nama@email.com" required></div>
-            <div class="field"><label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Masukkan password" required></div>
-            <button class="submit" type="submit">Masuk</button>
-            <p id="loginMessage" class="message" role="status" aria-live="polite"></p>
-          </form>
-          <p class="switch">Belum punya akun? <a href="#registerHeading">Daftar di sebelah kanan</a></p>
-        </div>
-      </section>
-      <section class="auth-panel" aria-labelledby="registerHeading">
-        <div class="auth-card">
-          <h2 id="registerHeading">Buat akun PoseBox</h2>
-          <p class="muted">Daftar untuk mulai membuat photo strip.</p>
-          <form id="registerForm">
-            <div class="field"><label for="registerFullName">Nama</label><input id="registerFullName" type="text" autocomplete="name" placeholder="Nama kamu" maxlength="80" required></div>
-            <div class="field"><label for="registerEmail">Email</label><input id="registerEmail" type="email" autocomplete="email" placeholder="nama@email.com" required></div>
-            <div class="field"><label for="registerPassword">Password</label><input id="registerPassword" type="password" autocomplete="new-password" minlength="8" placeholder="Minimal 8 karakter" required></div>
-            <div class="field"><label for="confirmPassword">Konfirmasi password</label><input id="confirmPassword" type="password" autocomplete="new-password" minlength="8" placeholder="Ulangi password" required></div>
-            <button class="submit" type="submit">Buat akun</button>
-            <p id="registerMessage" class="message" role="status" aria-live="polite"></p>
-          </form>
-          <p class="switch">Sudah punya akun? <a href="#loginHeading">Login di sebelah kiri</a></p>
-        </div>
-      </section>
+    <div class="auth-pages">
+      <iframe class="auth-page login-page" src="/pages/auth/login.html" title="Form Login PoseBox"></iframe>
+      <iframe class="auth-page register-page" src="/pages/auth/register.html" title="Form Register PoseBox"></iframe>
     </div>
-    <p id="homeStatus" class="back">PoseBox — Your moments, your way.</p>
   </main>
-  <script src="/assets/js/login.js"></script>
-  <script src="/assets/js/register.js"></script>
 </body>
 </html>
