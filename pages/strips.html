@@ -1,0 +1,117 @@
+<!DOCTYPE HTML>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Strip Saya · PoseBox</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <style>
+    .strips-page { max-width: 1000px; margin: 24px auto; padding: 0 16px 40px; }
+    .strips-header { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:16px; flex-wrap:wrap; }
+    .strips-header h1 { margin:0; }
+    .strips-grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap:16px; }
+    .strip-card { background: rgba(255,255,255,0.5); border:1px solid rgba(0,0,0,0.1); border-radius:16px; padding:10px; text-align:center; backdrop-filter: blur(8px); }
+    .strip-card img { width:100%; border-radius:10px; display:block; background:#fff; }
+    .strip-meta { font-size:0.75rem; color:#666; margin:8px 0; }
+    .strip-actions { display:flex; gap:6px; justify-content:center; flex-wrap:wrap; }
+    .strip-actions button, .strip-actions a { border:1px solid #d0b8c8; background:#fff; padding:6px 10px; border-radius:20px; cursor:pointer; font-size:0.75rem; text-decoration:none; color:#333; }
+    .strip-actions button:hover, .strip-actions a:hover { background:#ffe0f0; }
+    .empty-state { text-align:center; padding:40px 16px; color:#777; background: rgba(255,255,255,0.35); border-radius:16px; }
+    .back-links { margin-top:20px; text-align:center; }
+  </style>
+</head>
+<body>
+  <div class="nav">
+    <div class="nav-inner">
+      <div class="nav-left">
+        <a href="/index.html" class="brand">Pose<span style="font-weight: normal;">Box</span></a>
+      </div>
+      <div class="nav-right">
+        <div id="authSection">
+          <a href="/pages/auth/login.html" class="nav-btn login-btn">Login</a>
+          <a href="/pages/auth/register.html" class="nav-btn register-btn">Daftar</a>
+        </div>
+        <div id="userSection" style="display:none;">
+          <div class="user-info-nav">
+            <a href="/pages/profile/profile.html" class="user-avatar-link">
+              <img id="navAvatar" src="/assets/img/default-avatar.png" alt="" class="nav-avatar">
+            </a>
+            <span id="navUserName"></span>
+            <button class="nav-btn logout-btn" onclick="PBAuth.logout('/index.html')">Logout</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <main class="strips-page">
+    <div class="strips-header">
+      <h1>📁 Strip Saya</h1>
+      <button class="nav-btn login-btn" id="btnClearAllStrips" style="cursor:pointer;">Hapus Semua</button>
+    </div>
+    <div id="stripsGrid" class="strips-grid"></div>
+    <div id="emptyStrips" class="empty-state" style="display:none;">
+      <p>Belum ada strip tersimpan.</p>
+      <p><a href="/index.html">Buat strip pertama kamu</a></p>
+    </div>
+    <div class="back-links">
+      <a href="/index.html">Kembali ke PhotoBooth</a> · <a href="/pages/dashboard/dashboard.html">Dashboard</a>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/assets/js/supabaseClient.js"></script>
+  <script src="/assets/js/auth.js"></script>
+  <script>
+    (function(){
+      function loadStrips() {
+        try { return JSON.parse(localStorage.getItem('savedStrips') || '[]'); }
+        catch(e){ return []; }
+      }
+      function saveStrips(list) {
+        localStorage.setItem('savedStrips', JSON.stringify(list));
+      }
+      function render() {
+        const grid = document.getElementById('stripsGrid');
+        const empty = document.getElementById('emptyStrips');
+        const strips = loadStrips();
+        grid.innerHTML = '';
+        if (strips.length === 0) {
+          empty.style.display = 'block';
+          return;
+        }
+        empty.style.display = 'none';
+        strips.forEach((strip, idx) => {
+          const card = document.createElement('div');
+          card.className = 'strip-card';
+          const date = strip.createdAt ? new Date(strip.createdAt).toLocaleString('id-ID') : '-';
+          card.innerHTML = `
+            <img src="${strip.data}" alt="Strip ${idx+1}">
+            <div class="strip-meta">${date}</div>
+            <div class="strip-actions">
+              <a href="${strip.data}" download="posebox-${strip.id || idx}.png">Download</a>
+              <button data-id="${strip.id}">Hapus</button>
+            </div>
+          `;
+          card.querySelector('button').addEventListener('click', () => {
+            if (!confirm('Hapus strip ini?')) return;
+            const next = loadStrips().filter(s => s.id !== strip.id);
+            saveStrips(next);
+            render();
+          });
+          grid.appendChild(card);
+        });
+      }
+      document.getElementById('btnClearAllStrips').addEventListener('click', () => {
+        const strips = loadStrips();
+        if (strips.length === 0) return alert('Belum ada strip.');
+        if (!confirm('Hapus semua strip tersimpan?')) return;
+        saveStrips([]);
+        render();
+      });
+      render();
+    })();
+  </script>
+</body>
+</html>
