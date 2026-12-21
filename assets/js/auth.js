@@ -226,7 +226,10 @@
     setUser
   };
 
-  // Auto initialize auth state when DOM ready
+  // Panggil checkAuth secara langsung agar redirect terjadi SECEPATNYA sebelum render
+  checkAuth();
+
+  // Auto initialize auth state saat DOM ready
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initAuthState);
   } else {
