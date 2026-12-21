@@ -4,7 +4,7 @@
   const submit = form?.querySelector('button[type="submit"]');
   const params = new URLSearchParams(location.search);
   const redirect = params.get('redirect');
-  const safeRedirect = redirect && redirect.startsWith('/') && !redirect.startsWith('//') && !redirect.startsWith('/pages/auth/') ? redirect : '/index.html';
+  const safeRedirect = (() => { try { const target = new URL(redirect || '/index.html', location.origin); return target.origin === location.origin && !target.pathname.startsWith('/pages/auth/') ? target.pathname + target.search + target.hash : '/index.html'; } catch (_) { return '/index.html'; } })();
   form?.addEventListener('submit', async event => {
     event.preventDefault();
     const email = form.querySelector('#loginEmail, #email').value.trim();
