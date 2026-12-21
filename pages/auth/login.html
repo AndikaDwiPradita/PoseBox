@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="id" class="auth-pending">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ff8bb1">
+<title>Login — PoseBox</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/login.css">
+<style>html.auth-pending body{visibility:hidden}</style>
+</head>
+<body>
+<main class="container" aria-label="Login PoseBox">
+<div class="ear-l" aria-hidden="true"></div><div class="ear-r" aria-hidden="true"></div>
+<div class="panda-face" aria-hidden="true"><div class="blush-l"></div><div class="blush-r"></div><div class="eye-l"><div class="eyeball-l"></div></div><div class="eye-r"><div class="eyeball-r"></div></div><div class="nose"></div><div class="mouth"></div></div>
+<div class="hand-l" aria-hidden="true"></div><div class="hand-r" aria-hidden="true"></div><div class="paw-l" aria-hidden="true"></div><div class="paw-r" aria-hidden="true"></div>
+<form id="loginForm" novalidate>
+<h1 class="auth-title">Login PoseBox</h1>
+<div class="userpass"><i aria-hidden="true">✉</i><label class="sr-only" for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" placeholder="Email" aria-label="Email" required></div>
+<div class="userpass"><i aria-hidden="true">●</i><label class="sr-only" for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password" required></div>
+<button type="submit">Masuk</button>
+<p id="loginMessage" class="message" role="status" aria-live="polite"></p>
+<p class="login__register">Belum punya akun? <a href="/pages/auth/register.html">Daftar</a></p>
+</form>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/assets/js/supabaseClient.js"></script><script src="/assets/js/auth.js"></script><script src="/assets/js/login.js"></script>
+<script>(function(){const c=document.querySelector('.container'),p=document.getElementById('password');p?.addEventListener('focus',()=>c?.classList.add('password-focus'));p?.addEventListener('blur',()=>c?.classList.remove('password-focus'));})();</script>
+</body></html>

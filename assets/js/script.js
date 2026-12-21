@@ -73,7 +73,9 @@
   function showNotice(msg) {
     if (!previewOverlay) return;
     const previous = previewOverlay.innerHTML;
-    previewOverlay.innerHTML = `<p>${msg}</p>`;
+    const notice = document.createElement('p');
+    notice.textContent = String(msg || 'Terjadi kesalahan.');
+    previewOverlay.replaceChildren(notice);
     previewOverlay.style.display = 'flex';
     setTimeout(() => {
       previewOverlay.innerHTML = previous;
@@ -208,6 +210,10 @@
     resultCanvas.width = W;
     resultCanvas.height = H;
     const ctx = resultCanvas.getContext('2d');
+    if (!ctx) {
+      showNotice('Browser tidak mendukung canvas untuk membuat strip.');
+      return;
+    }
 
     await drawBackground(ctx, template, W, H);
 
@@ -249,6 +255,10 @@
     resultCanvas.width = W;
     resultCanvas.height = H;
     const ctx = resultCanvas.getContext('2d');
+    if (!ctx) {
+      showNotice('Browser tidak mendukung canvas untuk membuat strip.');
+      return;
+    }
 
     await drawBackground(ctx, template, W, H);
 
@@ -256,7 +266,6 @@
     for (let i = 0; i < frames.length && i < photos.length; i++) {
       const frame = frames[i];
       const img = new Image();
-      img.src = photos[i];
       await new Promise(resolve => {
         img.onload = () => {
           let w = img.width;
@@ -283,6 +292,7 @@
           resolve();
         };
         img.onerror = () => resolve();
+        img.src = photos[i];
       });
     }
 
@@ -355,8 +365,12 @@
   // 7. UPLOAD (klik + drag & drop)
   // ============================================================
   function processFiles(fileList) {
-    const valid = Array.from(fileList || []).filter(f => f.type.startsWith('image/'));
+    const selectedFiles = Array.from(fileList || []);
+    const valid = selectedFiles.filter(f => f.type && f.type.startsWith('image/'));
     if (valid.length === 0) return;
+    const maxFileSize = 12 * 1024 * 1024;
+    const oversized = valid.filter(file => file.size > maxFileSize);
+    if (oversized.length) showNotice('Beberapa foto dilewati karena ukurannya melebihi 12 MB.');
 
     const tplAPI = getTemplatesAPI();
     const template = tplAPI.getTemplate(selectedTemplateId);
@@ -368,8 +382,8 @@
       return;
     }
 
-    const filesToAdd = valid.slice(0, remaining);
-    if (valid.length > remaining) {
+    const filesToAdd = valid.filter(file => file.size <= maxFileSize).slice(0, remaining);
+    if (valid.filter(file => file.size <= maxFileSize).length > remaining) {
       alert(`Hanya ${remaining} foto yang bisa ditambahkan.`);
     }
 
@@ -658,9 +672,10 @@
     if (btnSave) btnSave.addEventListener('click', saveStrip);
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
-  } else {
-    init();
-  }
+  const authReady = window.PBAuth?.ready || Promise.resolve();
+  authReady.then(() => {
+    if (!document.documentElement.classList.contains('auth-ready')) return;
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
+    else init();
+  }).catch(error => console.error('PoseBox startup blocked by auth:', error));
 })();

@@ -57,7 +57,7 @@
   }
 
   function getDisplayAvatar() {
-    return (profile && profile.avatar_url) ? profile.avatar_url : '/assets/img/default-avatar.png';
+    return (profile && profile.avatar_url) ? profile.avatar_url : '/assets/img/default-avatar.svg';
   }
 
   function loadForm() {
@@ -71,7 +71,6 @@
 
   // Simpan ke localStorage agar navbar/UI lain ikut update
   function syncLocalUser(overrides = {}) {
-    const existing = (() => { try { return JSON.parse(localStorage.getItem('user') || '{}'); } catch { return {}; } })();
     const merged = {
       id: user.id,
       email: user.email,
@@ -79,7 +78,6 @@
       role: profile?.role || 'free',
       first_name: profile?.first_name || '',
       last_name: profile?.last_name || '',
-      ...existing,
       ...overrides
     };
     localStorage.setItem('user', JSON.stringify(merged));
@@ -174,7 +172,7 @@
   // ---- Hapus avatar ----
   deleteAvatarBtn?.addEventListener('click', async () => {
     if (!confirm('Hapus foto profil dan gunakan avatar default?')) return;
-    const defaultUrl = '/assets/img/default-avatar.png';
+    const defaultUrl = '/assets/img/default-avatar.svg';
     const { error } = await window.supabaseClient
       .from('profiles')
       .update({ avatar_url: defaultUrl, updated_at: new Date().toISOString() })
@@ -194,8 +192,8 @@
     e.preventDefault();
     const rawName = (document.getElementById('name')?.value || '').trim();
     const email = (document.getElementById('email')?.value || '').trim();
-    const newPassword = (document.getElementById('password')?.value || '').trim();
-    const confirmPassword = (document.getElementById('password_confirmation')?.value || '').trim();
+    const newPassword = document.getElementById('password')?.value || '';
+    const confirmPassword = document.getElementById('password_confirmation')?.value || '';
 
     if (!rawName) {
       showMessage('Nama tidak boleh kosong.', 'error');
@@ -258,10 +256,5 @@
   });
 
   // ---- Logout ----
-  logoutBtn?.addEventListener('click', async () => {
-    if (!confirm('Yakin mau logout?')) return;
-    await window.supabaseClient.auth.signOut();
-    localStorage.removeItem('user');
-    window.location.href = '/pages/auth/login.html';
-  });
+  // Logout is handled centrally by PBAuth to avoid duplicate sign-out handlers.
 })();

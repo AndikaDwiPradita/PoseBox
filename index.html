@@ -1,9 +1,10 @@
   <!DOCTYPE HTML>
-<html>
+<html lang="id" class="auth-pending">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Pose Box</title>
+  <style>html.auth-pending body{visibility:hidden}html.auth-ready body{visibility:visible}</style>
   <!-- AUTH GATE: cek login sebelum body dirender agar tidak ada flicker photobooth -->
   <script>
     (function () {
@@ -41,7 +42,7 @@
   <div id="userSection" style="display:none;">
     <div class="user-info-nav">
       <a href="/pages/profile/profile.html" id="profileLink" class="user-avatar-link">
-        <img id="navAvatar" src="/assets/img/default-avatar.png" alt="" class="nav-avatar">
+        <img id="navAvatar" src="/assets/img/default-avatar.svg" alt="" class="nav-avatar">
       </a>
       <span id="navUserName"></span>
       <button class="nav-btn logout-btn" onclick="logout()">Logout</button>
@@ -59,7 +60,7 @@
       <button id="closeSidebar" class="close-sidebar">✕</button>
     </div>
     <div class="sidebar-user">
-      <img id="sidebarAvatar" src="/assets/img/default-avatar.png" alt="Avatar">
+      <img id="sidebarAvatar" src="/assets/img/default-avatar.svg" alt="Avatar">
       <div>
         <p id="sidebarName">Guest</p>
         <span id="sidebarRole" class="role-badge">Free</span>
