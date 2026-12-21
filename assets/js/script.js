@@ -255,6 +255,10 @@
     resultCanvas.width = W;
     resultCanvas.height = H;
     const ctx = resultCanvas.getContext('2d');
+    if (!ctx) {
+      showNotice('Browser tidak mendukung canvas untuk membuat strip.');
+      return;
+    }
 
     await drawBackground(ctx, template, W, H);
 
