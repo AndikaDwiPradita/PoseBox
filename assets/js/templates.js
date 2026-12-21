@@ -85,8 +85,10 @@
 
   function stars(color, count, offset) {
     return Array.from({ length: count }, (_, i) => {
-      const x = 42 + ((i * 137 + offset) % 716);
-      const y = 205 + ((i * 193 + offset * 3) % 1500);
+      const x = i % 2 === 0
+        ? 48 + ((i * 17 + offset) % 48)
+        : 704 + ((i * 19 + offset) % 48);
+      const y = 230 + ((i * 193 + offset * 3) % 1480);
       const size = 10 + (i % 3) * 5;
       return '<text x="' + x + '" y="' + y + '" fill="' + color +
         '" font-size="' + size + '" opacity=".9">✦</text>';
