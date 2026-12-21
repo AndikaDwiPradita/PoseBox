@@ -1,14 +1,14 @@
 (function () {
   const form = document.getElementById('loginForm');
-  const message = document.getElementById('authMessage');
+  const message = document.getElementById('loginMessage') || form?.querySelector('.message');
   const submit = form?.querySelector('button[type="submit"]');
   const params = new URLSearchParams(location.search);
   const redirect = params.get('redirect');
   const safeRedirect = redirect && redirect.startsWith('/') && !redirect.startsWith('//') && !redirect.startsWith('/pages/auth/') ? redirect : '/photobooth.html';
   form?.addEventListener('submit', async event => {
     event.preventDefault();
-    const email = document.getElementById('email').value.trim();
-    const password = document.getElementById('password').value;
+    const email = form.querySelector('#loginEmail, #email').value.trim();
+    const password = form.querySelector('#loginPassword, #password').value;
     if (!email || !password) { message.textContent = 'Email dan password wajib diisi.'; return; }
     submit.disabled = true; submit.textContent = 'Memproses…'; message.textContent = '';
     try {
