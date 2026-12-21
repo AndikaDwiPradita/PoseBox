@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="id" class="auth-pending">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#ff9eb5">
+  <title>Profil — PoseBox</title>
+  <style>html.auth-pending body{visibility:hidden}html.auth-ready body{visibility:visible}</style>
+  <link rel="stylesheet" href="/assets/css/profile.css">
+</head>
+<body class="tema-pink">
+  <header class="navbar">
+    <div class="nav-inner">
+      <a class="brand" href="/index.html">Pose<span>Box</span></a>
+      <a class="back-btn" href="/index.html">Kembali ke PhotoBooth</a>
+    </div>
+  </header>
+  <main>
+    <header class="profile-header">
+      <h1>Profil Saya</h1>
+      <p>Kelola informasi akun dan foto profil kamu.</p>
+    </header>
+    <section class="avatar-section">
+      <div class="avatar-wrapper">
+        <img id="avatarPreview" class="avatar-img" src="/assets/img/default-avatar.svg" alt="Foto profil">
+        <button id="avatarUploadBtn" class="avatar-upload-btn" type="button" aria-label="Ganti foto profil">📷</button>
+        <input id="avatarInput" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+      </div>
+      <p class="avatar-hint">JPEG, PNG, atau WEBP · Maksimal 2 MB</p>
+    </section>
+    <form id="profileForm" class="profile-form">
+      <div class="form-group">
+        <label for="name">Nama lengkap</label>
+        <input id="name" type="text" maxlength="80" autocomplete="name" required>
+      </div>
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input id="email" type="email" autocomplete="email" required>
+        <small>Perubahan email mungkin memerlukan konfirmasi melalui email.</small>
+      </div>
+      <div class="form-group">
+        <label for="password">Password baru</label>
+        <input id="password" type="password" autocomplete="new-password" placeholder="Kosongkan jika tidak ingin mengubah">
+      </div>
+      <div class="form-group">
+        <label for="password_confirmation">Konfirmasi password baru</label>
+        <input id="password_confirmation" type="password" autocomplete="new-password" placeholder="Ulangi password baru">
+      </div>
+      <button class="btn-save" type="submit">Simpan perubahan</button>
+      <button id="deleteAvatarBtn" class="btn-delete" type="button">Hapus foto profil</button>
+      <p id="message" class="message" role="status" aria-live="polite"></p>
+    </form>
+    <div class="logout-section">
+      <button id="logoutBtn" class="btn-logout" type="button">Keluar dari akun</button>
+    </div>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/assets/js/supabaseClient.js"></script>
+  <script src="/assets/js/auth.js"></script>
+  <script src="/assets/js/profile.js"></script>
+</body>
+</html>
