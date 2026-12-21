@@ -12,7 +12,7 @@
   };
   const getUser = () => { try { return JSON.parse(localStorage.getItem('user') || 'null'); } catch (_) { return null; } };
   const getDisplayName = user => user ? ([user.first_name,user.last_name].filter(Boolean).join(' ').trim() || user.email?.split('@')[0] || 'User') : 'Guest';
-  const getAvatar = user => user?.avatar_url || '/assets/img/default-avatar.png';
+  const getAvatar = user => user?.avatar_url || '/assets/img/default-avatar.svg';
   const getRole = () => getUser()?.role || 'free';
   const applyTheme = () => {
     const theme = localStorage.getItem('tema') === 'creammaroon' ? 'creammaroon' : 'pink';
@@ -70,7 +70,7 @@
           if (!result.error) profile = result.data;
           else console.warn('Profile lookup failed; using auth user:', result.error.message);
         } catch (error) { console.warn('Profile lookup failed:', error); }
-        const user = { ...profile, id: session.user.id, email: session.user.email, avatar_url: profile?.avatar_url || '/assets/img/default-avatar.png', role: profile?.role || 'free' };
+        const user = { ...profile, id: session.user.id, email: session.user.email, avatar_url: profile?.avatar_url || '/assets/img/default-avatar.svg', role: profile?.role || 'free' };
         localStorage.setItem('user', JSON.stringify(user));
         if (isAuthPage) { location.replace(safeRedirect(new URLSearchParams(location.search).get('redirect'))); return; }
         updateUI(user);
