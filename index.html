@@ -2,47 +2,14 @@
 <html lang="id">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#a83f70">
-  <title>Login & Register — PoseBox</title>
-  <link rel="stylesheet" href="/assets/css/auth.css">
-  <style>
-    body{display:block;padding:clamp(12px,3vw,32px)}
-    .home-shell{width:min(100%,980px);margin:0 auto}
-    .home-brand{display:block;text-align:center;font-size:30px;font-weight:800;color:#a43e6c;text-decoration:none;margin:8px 0 10px}
-    .home-intro{text-align:center;color:#806b75;margin:0 0 20px}
-    .auth-pages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
-    .auth-page{display:block;width:100%;border:0;background:transparent}
-    .login-page{height:570px}
-    .register-page{height:700px}
-    @media(max-width:760px){
-      .auth-pages{grid-template-columns:minmax(0,1fr);max-width:480px;margin:0 auto}
-      .login-page{height:570px}
-      .register-page{height:700px}
-    }
-  </style>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="/assets/js/supabaseClient.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="refresh" content="0;url=/pages/auth/login.html">
+  <title>PoseBox</title>
   <script>
-    (async function(){
-      try {
-        const {data,error}=await window.supabaseClient.auth.getSession();
-        if(error) throw error;
-        if(data && data.session) location.replace('/photobooth.html');
-      } catch(error) {
-        console.error('PoseBox session check failed:',error);
-      }
-    })();
+    window.location.replace('/pages/auth/login.html');
   </script>
 </head>
 <body>
-  <main class="home-shell">
-    <a class="home-brand" href="/">PoseBox</a>
-    <p class="home-intro">Masuk ke akunmu atau buat akun baru untuk mulai menggunakan PhotoBooth.</p>
-    <div class="auth-pages">
-      <iframe class="auth-page login-page" src="/pages/auth/login.html" title="Form Login PoseBox"></iframe>
-      <iframe class="auth-page register-page" src="/pages/auth/register.html" title="Form Register PoseBox"></iframe>
-    </div>
-  </main>
+  <p>Mengalihkan ke <a href="/pages/auth/login.html">Login PoseBox</a>…</p>
 </body>
 </html>
