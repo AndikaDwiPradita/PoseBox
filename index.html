@@ -1,51 +1,82 @@
 <!doctype html>
-<html lang="id">
+<html lang="id" class="auth-pending">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#a83f70">
-  <title>PoseBox — Selamat Datang</title>
+  <title>Login & Register — PoseBox</title>
   <link rel="stylesheet" href="/assets/css/auth.css">
   <style>
-    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 15% 10%,#f9dce8 0,transparent 42%),linear-gradient(135deg,#fff8fb,#f4e8ef);color:#30232a;font-family:Inter,system-ui,sans-serif}
-    .welcome{min-height:100vh;display:grid;place-items:center;padding:24px}.panel{width:min(100%,460px);padding:clamp(28px,7vw,48px);border:1px solid #ffffffc9;border-radius:28px;background:#ffffffd9;box-shadow:0 24px 80px #74344a1c;text-align:center}
-    .brand{display:inline-block;margin-bottom:28px;color:#a83f70;font-size:30px;font-weight:850;letter-spacing:-1.5px;text-decoration:none}.eyebrow{font-size:12px;font-weight:750;letter-spacing:2px;color:#a83f70;text-transform:uppercase}
-    h1{font-size:clamp(30px,8vw,42px);line-height:1.12;letter-spacing:-1.5px;margin:12px 0}.desc{color:#786b72;line-height:1.65;margin:0 auto 30px;max-width:320px}
-    .actions{display:grid;gap:12px}.action{display:block;padding:15px 20px;border-radius:14px;text-decoration:none;font-weight:750;transition:transform .18s,box-shadow .18s}.action:hover{transform:translateY(-2px)}.primary{background:#a83f70;color:white;box-shadow:0 8px 22px #a83f7033}.secondary{border:1px solid #e5cbd7;color:#8f315e;background:#fff}.foot{margin-top:24px;color:#9b8d94;font-size:12px}
+    html.auth-pending body{visibility:hidden}
+    body{display:block;padding:clamp(16px,4vw,40px)}
+    .home-shell{width:min(100%,1040px);margin:0 auto}
+    .home-brand{display:block;text-align:center;font-size:32px;font-weight:850;letter-spacing:-1px;color:#a43e6c;text-decoration:none;margin:8px 0 10px}
+    .home-intro{text-align:center;color:#806b75;margin:0 0 28px}
+    .auth-panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;align-items:start}
+    .auth-panel{min-width:0}
+    .auth-panel .auth-card{height:100%}
+    .auth-panel h2{font-size:24px;margin:0 0 8px}
+    .auth-panel .muted{line-height:1.5}
+    .auth-panel .switch{margin-top:18px}
+    @media(max-width:760px){.auth-panels{grid-template-columns:1fr;max-width:480px;margin:0 auto}.home-intro{margin-bottom:22px}}
   </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="/assets/js/supabaseClient.js"></script>
   <script>
     (async function(){
       try {
-        if (!window.supabaseClient?.auth) throw new Error('Supabase client unavailable');
-        const {data,error}=await window.supabaseClient.auth.getSession();
+        const client=window.supabaseClient;
+        if(!client?.auth) throw new Error('Supabase client unavailable');
+        const {data,error}=await client.auth.getSession();
         if(error) throw error;
-        if(data?.session) location.replace('/photobooth.html');
-        else document.documentElement.classList.add('ready');
+        if(data?.session){location.replace('/photobooth.html');return;}
       } catch(error) {
         console.error('PoseBox session check failed:',error);
-        document.documentElement.classList.add('ready');
-        const note=document.getElementById('status');
-        if(note) note.textContent='Tidak dapat memeriksa sesi. Periksa koneksi internet lalu coba lagi.';
+        const status=document.getElementById('homeStatus');
+        if(status) status.textContent='Tidak dapat memeriksa sesi. Periksa koneksi internet lalu coba lagi.';
       }
+      document.documentElement.classList.remove('auth-pending');
+      document.documentElement.classList.add('auth-ready');
     })();
   </script>
-  <style>html:not(.ready) body{visibility:hidden}</style>
 </head>
 <body>
-  <main class="welcome">
-    <section class="panel">
-      <a class="brand" href="/">PoseBox</a>
-      <div class="eyebrow">Your moments, your way</div>
-      <h1>Abadikan momen terbaikmu.</h1>
-      <p class="desc">Buat photo strip seru dan simpan setiap momen spesial bersama PoseBox.</p>
-      <div class="actions">
-        <a class="action primary" href="/pages/auth/login.html">Login</a>
-        <a class="action secondary" href="/pages/auth/register.html">Buat Akun</a>
-      </div>
-      <p id="status" class="foot">Masuk atau daftar untuk mulai menggunakan PhotoBooth.</p>
-    </section>
+  <main class="home-shell">
+    <a class="home-brand" href="/">PoseBox</a>
+    <p class="home-intro">Masuk ke akunmu atau buat akun baru untuk mulai menggunakan PhotoBooth.</p>
+    <div class="auth-panels">
+      <section class="auth-panel" aria-labelledby="loginHeading">
+        <div class="auth-card">
+          <h2 id="loginHeading">Selamat datang kembali</h2>
+          <p class="muted">Masuk untuk melanjutkan ke PhotoBooth.</p>
+          <form id="loginForm">
+            <div class="field"><label for="loginEmail">Email</label><input id="loginEmail" type="email" autocomplete="email" placeholder="nama@email.com" required></div>
+            <div class="field"><label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Masukkan password" required></div>
+            <button class="submit" type="submit">Masuk</button>
+            <p id="loginMessage" class="message" role="status" aria-live="polite"></p>
+          </form>
+          <p class="switch">Belum punya akun? <a href="#registerHeading">Daftar di sebelah kanan</a></p>
+        </div>
+      </section>
+      <section class="auth-panel" aria-labelledby="registerHeading">
+        <div class="auth-card">
+          <h2 id="registerHeading">Buat akun PoseBox</h2>
+          <p class="muted">Daftar untuk mulai membuat photo strip.</p>
+          <form id="registerForm">
+            <div class="field"><label for="registerFullName">Nama</label><input id="registerFullName" type="text" autocomplete="name" placeholder="Nama kamu" maxlength="80" required></div>
+            <div class="field"><label for="registerEmail">Email</label><input id="registerEmail" type="email" autocomplete="email" placeholder="nama@email.com" required></div>
+            <div class="field"><label for="registerPassword">Password</label><input id="registerPassword" type="password" autocomplete="new-password" minlength="8" placeholder="Minimal 8 karakter" required></div>
+            <div class="field"><label for="confirmPassword">Konfirmasi password</label><input id="confirmPassword" type="password" autocomplete="new-password" minlength="8" placeholder="Ulangi password" required></div>
+            <button class="submit" type="submit">Buat akun</button>
+            <p id="registerMessage" class="message" role="status" aria-live="polite"></p>
+          </form>
+          <p class="switch">Sudah punya akun? <a href="#loginHeading">Login di sebelah kiri</a></p>
+        </div>
+      </section>
+    </div>
+    <p id="homeStatus" class="back">PoseBox — Your moments, your way.</p>
   </main>
+  <script src="/assets/js/login.js"></script>
+  <script src="/assets/js/register.js"></script>
 </body>
 </html>
