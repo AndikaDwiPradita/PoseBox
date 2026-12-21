@@ -83,10 +83,13 @@
       document.documentElement.classList.add('auth-ready');
     } catch (error) {
       console.error('Auth initialization failed:', error);
+      document.documentElement.classList.remove('auth-pending');
+      document.documentElement.classList.add('auth-ready');
       if (!isAuthPage) {
-        document.documentElement.classList.remove('auth-pending');
         document.body.innerHTML = '<main style="max-width:560px;margin:12vh auto;padding:24px;font:16px sans-serif"><h2>PoseBox tidak dapat memverifikasi sesi</h2><p>Periksa koneksi internet dan konfigurasi Supabase, lalu muat ulang halaman.</p><a href="/pages/auth/login.html">Kembali ke Login</a></main>';
-        document.documentElement.classList.add('auth-ready');
+      } else {
+        const message = document.getElementById('authMessage');
+        if (message) message.textContent = 'Layanan autentikasi belum dapat dihubungi. Periksa koneksi dan coba muat ulang.';
       }
     }
   }
