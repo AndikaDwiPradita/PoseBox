@@ -90,7 +90,6 @@
       }
     }
   }
-  window.PBAuth = { getUser, getRole, getDisplayName, getAvatar, applyTheme, logout, initAuthState };
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initAuthState, { once: true });
-  else initAuthState();
+  window.PBAuth = { getUser, getRole, getDisplayName, getAvatar, applyTheme, logout, initAuthState, ready: null };
+  window.PBAuth.ready = initAuthState();
 })();
