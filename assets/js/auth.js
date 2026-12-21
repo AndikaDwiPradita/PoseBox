@@ -7,13 +7,19 @@
   const AUTH_PATHS = ['/pages/auth/login.html', '/pages/auth/register.html'];
   const isAuthPage = AUTH_PATHS.includes(location.pathname);
   const safeRedirect = (value) => {
-    if (!value || !value.startsWith('/') || value.startsWith('//') || value.startsWith('/pages/auth/')) return '/index.html';
-    return value;
+    if (typeof value !== 'string' || !value.trim()) return '/index.html';
+    try {
+      const target = new URL(value, location.origin);
+      if (target.origin !== location.origin || target.pathname.startsWith('/pages/auth/')) return '/index.html';
+      return target.pathname + target.search + target.hash;
+    } catch (_) {
+      return '/index.html';
+    }
   };
   const getUser = () => { try { return JSON.parse(localStorage.getItem('user') || 'null'); } catch (_) { return null; } };
   const getDisplayName = user => user ? ([user.first_name,user.last_name].filter(Boolean).join(' ').trim() || user.email?.split('@')[0] || 'User') : 'Guest';
   const getAvatar = user => user?.avatar_url || '/assets/img/default-avatar.svg';
-  const getRole = () => getUser()?.role || 'free';
+  const getRole = () => { const role = getUser()?.role; return ['free', 'premium', 'professional'].includes(role) ? role : 'free'; };
   const applyTheme = () => {
     const theme = localStorage.getItem('tema') === 'creammaroon' ? 'creammaroon' : 'pink';
     document.body.classList.remove('tema-pink','tema-creammaroon');
@@ -56,7 +62,15 @@
       if (!window.supabaseClient?.auth) throw new Error('Supabase client belum berhasil dimuat.');
       const { data, error } = await window.supabaseClient.auth.getSession();
       if (error) throw error;
-      const session = data?.session;
+      let session = data?.session || null;
+      if (session?.user) {
+        const verified = await window.supabaseClient.auth.getUser();
+        if (verified.error || !verified.data?.user) {
+          session = null;
+        } else {
+          session = { ...session, user: verified.data.user };
+        }
+      }
       if (!session && !isAuthPage) {
         localStorage.removeItem('user');
         const target = location.pathname + location.search + location.hash;
@@ -70,7 +84,7 @@
           if (!result.error) profile = result.data;
           else console.warn('Profile lookup failed; using auth user:', result.error.message);
         } catch (error) { console.warn('Profile lookup failed:', error); }
-        const user = { ...profile, id: session.user.id, email: session.user.email, avatar_url: profile?.avatar_url || '/assets/img/default-avatar.svg', role: profile?.role || 'free' };
+        const user = { ...profile, id: session.user.id, email: session.user.email, avatar_url: profile?.avatar_url || '/assets/img/default-avatar.svg', role: ['free', 'premium', 'professional'].includes(profile?.role) ? profile.role : 'free' };
         localStorage.setItem('user', JSON.stringify(user));
         if (isAuthPage) { location.replace(safeRedirect(new URLSearchParams(location.search).get('redirect'))); return; }
         updateUI(user);
