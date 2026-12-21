@@ -1,0 +1,17 @@
+{
+  "id": "template-1",
+  "name": "Template 1 (Pink)",
+  "thumbnail": "/assets/templates/template-1/thumbnail.png",
+  "bgImage": "/assets/templates/template-1/background.png",
+  "stickerImage": "/assets/templates/template-1/sticker.png",
+  "bgColor": "#ffe4ec",
+  "textColor": "#b34180",
+  "canvasWidth": 800,
+  "canvasHeight": 1890,
+  "maxPhotos": 3,
+  "frames": [
+    { "x": 50, "y": 140, "w": 700, "h": 540 },
+    { "x": 50, "y": 710, "w": 700, "h": 540 },
+    { "x": 50, "y": 1280, "w": 700, "h": 540 }
+  ]
+}

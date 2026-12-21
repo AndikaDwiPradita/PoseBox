@@ -1,0 +1,17 @@
+{
+  "id": "template-2",
+  "name": "Template 2 (Dark)",
+  "thumbnail": "/assets/templates/template-2/thumbnail.png",
+  "bgImage": "/assets/templates/template-2/background.png",
+  "stickerImage": "/assets/templates/template-2/sticker.png",
+  "bgColor": "#1a1a2e",
+  "textColor": "#eee",
+  "canvasWidth": 800,
+  "canvasHeight": 1890,
+  "maxPhotos": 3,
+  "frames": [
+    { "x": 50, "y": 140, "w": 700, "h": 540 },
+    { "x": 50, "y": 710, "w": 700, "h": 540 },
+    { "x": 50, "y": 1280, "w": 700, "h": 540 }
+  ]
+}

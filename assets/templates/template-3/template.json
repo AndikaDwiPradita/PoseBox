@@ -1,0 +1,17 @@
+{
+  "id": "template-3",
+  "name": "Template 3 (Retro)",
+  "thumbnail": "/assets/templates/template-3/thumbnail.png",
+  "bgImage": "/assets/templates/template-3/background.png",
+  "stickerImage": "/assets/templates/template-3/sticker.png",
+  "bgColor": "#f4e1c1",
+  "textColor": "#6b3e1f",
+  "canvasWidth": 800,
+  "canvasHeight": 1890,
+  "maxPhotos": 3,
+  "frames": [
+    { "x": 50, "y": 140, "w": 700, "h": 540 },
+    { "x": 50, "y": 710, "w": 700, "h": 540 },
+    { "x": 50, "y": 1280, "w": 700, "h": 540 }
+  ]
+}

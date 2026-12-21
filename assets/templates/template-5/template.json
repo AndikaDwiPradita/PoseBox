@@ -1,0 +1,17 @@
+{
+  "id": "template-5",
+  "name": "Template 5 (Canva Gradient)",
+  "thumbnail": "/assets/templates/template-5/thumbnail.png",
+  "bgImage": "/assets/templates/template-5/background.png",
+  "stickerImage": "/assets/templates/template-5/sticker.png",
+  "bgColor": "#fdebf7",
+  "textColor": "#2d3436",
+  "canvasWidth": 800,
+  "canvasHeight": 1890,
+  "maxPhotos": 3,
+  "frames": [
+    { "x": 50, "y": 140, "w": 700, "h": 540 },
+    { "x": 50, "y": 710, "w": 700, "h": 540 },
+    { "x": 50, "y": 1280, "w": 700, "h": 540 }
+  ]
+}

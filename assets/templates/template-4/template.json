@@ -1,0 +1,17 @@
+{
+  "id": "template-4",
+  "name": "Template 4 (Minimal)",
+  "thumbnail": "/assets/templates/template-4/thumbnail.png",
+  "bgImage": "/assets/templates/template-4/background.png",
+  "stickerImage": "/assets/templates/template-4/sticker.png",
+  "bgColor": "#ffffff",
+  "textColor": "#222",
+  "canvasWidth": 800,
+  "canvasHeight": 1890,
+  "maxPhotos": 3,
+  "frames": [
+    { "x": 50, "y": 140, "w": 700, "h": 540 },
+    { "x": 50, "y": 710, "w": 700, "h": 540 },
+    { "x": 50, "y": 1280, "w": 700, "h": 540 }
+  ]
+}
