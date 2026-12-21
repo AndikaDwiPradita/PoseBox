@@ -79,7 +79,6 @@
       role: profile?.role || 'free',
       first_name: profile?.first_name || '',
       last_name: profile?.last_name || '',
-      ...existing,
       ...overrides
     };
     localStorage.setItem('user', JSON.stringify(merged));
@@ -194,8 +193,8 @@
     e.preventDefault();
     const rawName = (document.getElementById('name')?.value || '').trim();
     const email = (document.getElementById('email')?.value || '').trim();
-    const newPassword = (document.getElementById('password')?.value || '').trim();
-    const confirmPassword = (document.getElementById('password_confirmation')?.value || '').trim();
+    const newPassword = document.getElementById('password')?.value || '';
+    const confirmPassword = document.getElementById('password_confirmation')?.value || '';
 
     if (!rawName) {
       showMessage('Nama tidak boleh kosong.', 'error');
