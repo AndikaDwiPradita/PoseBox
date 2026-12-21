@@ -1,0 +1,114 @@
+<!DOCTYPE HTML>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - PoseBox</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <link rel="stylesheet" href="/assets/css/dashboard.css">
+</head>
+<body>
+
+<div class="nav">
+    <div class="nav-inner">
+      <div class="nav-left">
+        <button id="hamburgerBtn" class="hamburger-btn">
+          <span></span><span></span><span></span>
+        </button>
+        <a href="/index.html" class="brand">Pose<span style="font-weight: normal;">Box</span></a>
+      </div>
+      <div class="nav-right">
+  <!-- Bagian Auth (belum login) -->
+  <div id="authSection">
+    <a href="/pages/auth/login.html" class="nav-btn login-btn">Login</a>
+    <a href="/pages/auth/register.html" class="nav-btn register-btn">Daftar</a>
+  </div>
+
+  <!-- Bagian User (sudah login) -->
+  <div id="userSection" style="display:none;">
+    <div class="user-info-nav">
+      <a href="/pages/profile/profile.html" id="profileLink" class="user-avatar-link">
+        <img id="navAvatar" src="/assets/img/default-avatar.png" alt="" class="nav-avatar">
+      </a>
+      <span id="navUserName"></span>
+      <button class="nav-btn logout-btn" onclick="logout()">Logout</button>
+    </div>
+  </div>
+      </div>
+    </div>
+  </div>
+
+<!-- SIDEBAR -->
+<div id="sidebarOverlay" class="sidebar-overlay"></div>
+<div id="sidebar" class="sidebar">
+  <div class="sidebar-header">
+    <h2>📸 PoseBox</h2>
+    <button id="closeSidebar" class="close-sidebar">✕</button>
+  </div>
+  <div class="sidebar-user">
+    <img id="sidebarAvatar" src="/assets/img/default-avatar.png" alt="Avatar">
+    <div>
+      <p id="sidebarName">Guest</p>
+      <span id="sidebarRole" class="role-badge">Free</span>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <a href="/pages/dashboard/dashboard.html" class="sidebar-link active"><i class="fa-solid fa-gauge-high"></i> Dashboard</a>
+    <a href="/index.html" class="sidebar-link"><i class="fa-solid fa-camera"></i> Buat Strip</a>
+    <div id="premiumMenu">
+      <a href="/pages/strips.html" class="sidebar-link"><i class="fa-solid fa-folder"></i> Strip Saya</a>
+      <a href="/pages/favorites.html" class="sidebar-link"><i class="fa-solid fa-star"></i> Favorit</a>
+      <a href="/pages/settings.html" class="sidebar-link"><i class="fa-solid fa-gear"></i> Pengaturan</a>
+    </div>
+    <div id="freeMenu">
+      <a href="/pages/upgrade.html" class="sidebar-link"><i class="fa-solid fa-gem"></i> Upgrade Premium</a>
+      <a href="/pages/upgrade-professional.html" class="sidebar-link"><i class="fa-solid fa-briefcase"></i> Upgrade Profesional</a>
+    </div>
+    <div id="professionalMenu">
+      <a href="/pages/custom-template/custom-template.html" class="sidebar-link"><i class="fa-solid fa-palette"></i> Custom Template</a>
+      <a href="/pages/custom-footer.html" class="sidebar-link"><i class="fa-solid fa-pen"></i> Custom Footer</a>
+    </div>
+    <a href="#" id="logoutBtn" class="sidebar-link logout-link"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+  </nav>
+</div>
+
+<!-- MAIN CONTENT -->
+<main>
+  <div class="dashboard-content">
+    <!-- Profil Card -->
+    <div class="profile-card">
+      <img id="profileAvatar" src="/assets/img/default-avatar.png" alt="Avatar" class="avatar">
+      <div class="info">
+        <h2 id="profileName">Guest</h2>
+        <p id="profileEmail">guest@posebox.com</p>
+        <span id="profileBadge" class="badge badge-free">Free</span>
+      </div>
+    </div>
+    <!-- Statistik -->
+    <div class="stats-grid">
+      <div class="stat-card"><div class="number" id="totalStrips">0</div><div class="label">Total Strip</div></div>
+      <div class="stat-card"><div class="number" id="totalPhotos">0</div><div class="label">Total Foto</div></div>
+      <div class="stat-card"><div class="number" id="favTemplate">-</div><div class="label">Template Favorit</div></div>
+    </div>
+    <!-- Tombol Aksi -->
+    <div class="action-buttons">
+      <a href="/index.html" class="action-btn primary"><i class="fa-solid fa-camera"></i> Buat Strip</a>
+      <a href="/pages/strips.html" class="action-btn"><i class="fa-solid fa-folder"></i> Lihat Strip</a>
+    </div>
+    <!-- Aktivitas -->
+    <div class="activity-section">
+      <h3>🕐 Aktivitas Terbaru</h3>
+      <div id="activityList"><p style="color:#999;text-align:center;padding:12px 0;">Belum ada aktivitas</p></div>
+    </div>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/assets/js/supabaseClient.js"></script>
+  <script src="/assets/js/auth.js"></script>
+<script src="/assets/js/templates.js"></script>
+<script src="/assets/js/script.js"></script>
+<script src="/assets/js/dashboard.js"></script>
+</body>
+</html>

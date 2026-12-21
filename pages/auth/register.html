@@ -1,29 +1,68 @@
-<!doctype html>
-<html lang="id" class="auth-pending">
+<!DOCTYPE html>
+<html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ff8bb1">
-<title>Daftar — PoseBox</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/register.css">
-<style>html.auth-pending body{visibility:hidden}</style>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Register - PoseBox</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
+  <link rel="stylesheet" href="/assets/css/style.css" />
+  <link rel="stylesheet" href="/assets/css/register.css" />
 </head>
 <body>
-<main class="container" aria-label="Daftar PoseBox">
-<div class="ear-l" aria-hidden="true"></div><div class="ear-r" aria-hidden="true"></div>
-<div class="panda-face" aria-hidden="true"><div class="blush-l"></div><div class="blush-r"></div><div class="eye-l"><div class="eyeball-l"></div></div><div class="eye-r"><div class="eyeball-r"></div></div><div class="nose"></div><div class="mouth"></div></div>
-<div class="hand-l" aria-hidden="true"></div><div class="hand-r" aria-hidden="true"></div>
-<form id="registerForm" novalidate>
-<h2>Buat Akun PoseBox</h2>
-<div class="userpass"><i aria-hidden="true">♙</i><label class="sr-only" for="fullName">Nama</label><input id="fullName" name="fullName" type="text" autocomplete="name" placeholder="Nama lengkap" maxlength="80" aria-label="Nama lengkap" required></div>
-<div class="userpass"><i aria-hidden="true">✉</i><label class="sr-only" for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" placeholder="Email" aria-label="Email" required></div>
-<div class="userpass"><i aria-hidden="true">●</i><label class="sr-only" for="password">Password</label><input id="password" name="password" type="password" autocomplete="new-password" minlength="8" placeholder="Password (minimal 8 karakter)" aria-label="Password" required></div>
-<div class="userpass"><i aria-hidden="true">●</i><label class="sr-only" for="confirmPassword">Konfirmasi password</label><input id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" placeholder="Ulangi password" aria-label="Konfirmasi password" required></div>
-<button type="submit">Daftar</button>
-<p id="registerMessage" class="message" role="status" aria-live="polite"></p>
-<p class="login__register">Sudah punya akun? <a href="/pages/auth/login.html">Login</a></p>
-</form>
-</main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/assets/js/supabaseClient.js"></script><script src="/assets/js/auth.js"></script><script src="/assets/js/register.js"></script>
-<script>(function(){const c=document.querySelector('.container'),p=document.getElementById('password'),q=document.getElementById('confirmPassword');[p,q].forEach(x=>{x?.addEventListener('focus',()=>c?.classList.add('password-focus'));x?.addEventListener('blur',()=>{if(![p,q].some(y=>y===document.activeElement))c?.classList.remove('password-focus')})});})();</script>
-</body></html>
+  <div class="container">
+    <form id="registerForm">
+      <h2>📸 Buat Akun</h2>
+
+      <div class="userpass">
+        <i class="fa-solid fa-user"></i>
+        <input type="text" id="name" placeholder="Nama lengkap" required />
+      </div>
+
+      <div class="userpass">
+        <i class="fa-solid fa-envelope"></i>
+        <input type="email" id="email" placeholder="Email" required />
+      </div>
+
+      <div class="userpass">
+        <i class="fa-solid fa-unlock"></i>
+        <input type="password" id="password" placeholder="Password (min 6 karakter)" required />
+      </div>
+
+      <div class="userpass">
+        <i class="fa-solid fa-lock"></i>
+        <input type="password" id="password_confirmation" placeholder="Konfirmasi Password" required />
+      </div>
+
+      <button type="submit" class="register__button">Daftar</button>
+
+      <div class="login__register">
+        Sudah punya akun? <a href="login.html">Login</a>
+      </div>
+    </form>
+
+    <!-- Panda Face -->
+    <div class="ear-l"></div>
+    <div class="ear-r"></div>
+    <div class="panda-face">
+      <div class="blush-l"></div>
+      <div class="blush-r"></div>
+      <div class="eye-l">
+        <div class="eyeball-l"></div>
+      </div>
+      <div class="eye-r">
+        <div class="eyeball-r"></div>
+      </div>
+      <div class="nose"></div>
+      <div class="mouth"></div>
+    </div>
+    <div class="hand-l"></div>
+    <div class="hand-r"></div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/assets/js/supabaseClient.js"></script>
+  <script src="/assets/js/auth.js"></script>
+  <script src="/assets/js/script.js"></script>
+  <script src="/assets/js/register.js"></script>
+</body>
+</html>
