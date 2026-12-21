@@ -658,8 +658,9 @@
     if (btnSave) btnSave.addEventListener('click', saveStrip);
   }
 
-  const authReady = window.PBAuth?.ready || Promise.resolve();
-  authReady.then(() => {
-    if (document.documentElement.classList.contains('auth-ready')) init();
-  }).catch(error => console.error('PoseBox startup blocked by auth:', error));
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
 })();
