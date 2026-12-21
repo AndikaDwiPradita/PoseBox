@@ -4,7 +4,7 @@
   const submit = form?.querySelector('button[type="submit"]');
   const params = new URLSearchParams(location.search);
   const redirect = params.get('redirect');
-  const safeRedirect = redirect && redirect.startsWith('/') && !redirect.startsWith('//') && !redirect.startsWith('/pages/auth/') ? redirect : '/index.html';
+  const safeRedirect = redirect && redirect.startsWith('/') && !redirect.startsWith('//') && !redirect.startsWith('/pages/auth/') ? redirect : '/photobooth.html';
   form?.addEventListener('submit', async event => {
     event.preventDefault();
     const email = document.getElementById('email').value.trim();

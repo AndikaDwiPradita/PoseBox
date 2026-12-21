@@ -7,7 +7,7 @@
   const AUTH_PATHS = ['/pages/auth/login.html', '/pages/auth/register.html'];
   const isAuthPage = AUTH_PATHS.includes(location.pathname);
   const safeRedirect = (value) => {
-    if (!value || !value.startsWith('/') || value.startsWith('//') || value.startsWith('/pages/auth/')) return '/index.html';
+    if (!value || !value.startsWith('/') || value.startsWith('//') || value.startsWith('/pages/auth/')) return '/photobooth.html';
     return value;
   };
   const getUser = () => { try { return JSON.parse(localStorage.getItem('user') || 'null'); } catch (_) { return null; } };

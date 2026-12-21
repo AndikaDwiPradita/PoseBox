@@ -1,54 +1,51 @@
-<!DOCTYPE HTML>
-<html lang="id" class="auth-pending">
+<!doctype html>
+<html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#ff9eb5">
-  <title>PoseBox — PhotoBooth</title>
-  <script>document.documentElement.classList.add('auth-pending');</script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-  <link rel="stylesheet" href="/assets/css/style.css">
-  <style>html.auth-pending body{visibility:hidden}html.auth-ready body{visibility:visible}</style>
-</head>
-<body class="tema-pink">
-  <!-- Halaman utama hanya dirender setelah sesi Supabase tervalidasi. -->
-  <div class="nav"><div class="nav-inner"><div class="nav-left">
-    <button id="hamburgerBtn" class="hamburger-btn" aria-label="Buka menu"><span></span><span></span><span></span></button>
-    <a href="/index.html" class="brand">Pose<span style="font-weight:normal">Box</span></a>
-  </div><div class="nav-right">
-    <div id="authSection"><a href="/pages/auth/login.html" class="nav-btn login-btn">Login</a><a href="/pages/auth/register.html" class="nav-btn register-btn">Daftar</a></div>
-    <div id="userSection" style="display:none"><div class="user-info-nav">
-      <a href="/pages/profile/profile.html" class="user-avatar-link"><img id="navAvatar" src="/assets/img/default-avatar.png" alt="Profil" class="nav-avatar"></a>
-      <span id="navUserName"></span><button class="nav-btn logout-btn" onclick="logout()">Logout</button>
-    </div></div>
-  </div></div></div>
-  <div id="sidebarOverlay" class="sidebar-overlay"></div>
-  <div id="sidebar" class="sidebar"><div class="sidebar-header"><h2>📸 PoseBox</h2><button id="closeSidebar" class="close-sidebar">✕</button></div>
-    <div class="sidebar-user"><img id="sidebarAvatar" src="/assets/img/default-avatar.png" alt="Avatar"><div><p id="sidebarName">Guest</p><span id="sidebarRole" class="role-badge">Free</span></div></div>
-    <nav class="sidebar-nav">
-      <a href="/pages/dashboard/dashboard.html" class="sidebar-link"><i class="fa-solid fa-gauge-high"></i> Dashboard</a>
-      <a href="/index.html" class="sidebar-link active"><i class="fa-solid fa-camera"></i> PhotoBooth</a>
-      <div id="premiumMenu"><a href="/pages/strips.html" class="sidebar-link"><i class="fa-solid fa-folder"></i> Hasil PhotoBooth</a><a href="/pages/settings.html" class="sidebar-link"><i class="fa-solid fa-gear"></i> Pengaturan</a></div>
-      <div id="freeMenu"><a href="/pages/upgrade.html" class="sidebar-link"><i class="fa-solid fa-gem"></i> Upgrade Premium</a><a href="/pages/upgrade-professional.html" class="sidebar-link"><i class="fa-solid fa-briefcase"></i> Upgrade Profesional</a></div>
-      <div id="professionalMenu"><a href="/pages/custom-template/custom-template.html" class="sidebar-link"><i class="fa-solid fa-palette"></i> Custom Template</a></div>
-      <a href="#" id="logoutBtn" class="sidebar-link logout-link"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
-    </nav>
-  </div>
-  <main><div class="content-wrapper"><div class="posebox"><h1>Jepretkan Momen Mu</h1>
-    <section class="timer"><button id="s3" class="active"><i class="fa-solid fa-stopwatch"></i> 3s</button><button id="s5"><i class="fa-solid fa-stopwatch"></i> 5s</button><button id="s10"><i class="fa-solid fa-stopwatch"></i> 10s</button></section>
-    <section class="kamera"><div id="countdown">3</div><video id="video" autoplay playsinline muted></video><div class="tombol"><button onclick="settings()"><i class="fa-solid fa-gear"></i></button><button onclick="takeFoto()"><i class="fa-solid fa-camera btn-camera"></i></button><button onclick="gantiKamera()"><i class="fa-solid fa-camera-rotate"></i></button></div></section>
-    <section class="fitur"><div class="button-fitur"><button onclick="openTemplatePopup()"><i class="fa-solid fa-border-all"></i><p>Template</p></button><button onclick="openFilterPopup()"><i class="fa-solid fa-wand-magic-sparkles"></i><p>Efek</p></button><button onclick="openTemaPopup()"><i class="fa-solid fa-palette"></i><p>Tema</p></button></div></section>
-  </div></div>
-  <aside><div class="aside-wrapper"><h1>Hasil Jepret</h1><div class="upload-area" id="uploadArea"><i class="fa-solid fa-cloud-upload-alt"></i><span>Upload Gambar</span><input type="file" id="fileInput" accept="image/*" multiple></div>
-    <div class="photo-slots" id="photoSlots"></div><div class="slots-actions"><button id="btnClearPhotos" class="btn-secondary-action" onclick="clearPhotos()"><i class="fa-solid fa-trash"></i> Hapus Foto</button></div>
-    <div id="hasilStrip"><canvas id="resultCanvas"></canvas><div class="preview-overlay" id="previewOverlay"><p>📸 Upload foto &amp; pilih template</p></div></div>
-    <div class="download-actions"><button id="btnDownloadPNG" class="btn-download"><i class="fa-solid fa-download"></i> PNG</button><button id="btnDownloadJPG" class="btn-download"><i class="fa-solid fa-file-image"></i> JPG</button><button id="btnSaveStrip" class="btn-download"><i class="fa-solid fa-floppy-disk"></i> Simpan</button></div>
-  </div></aside></main>
-  <div id="templatePopup" class="popup"><div class="popup-content" style="width:360px;max-width:90vw"><h2>Pilih Template</h2><div id="templateGrid" class="template-grid"></div><button onclick="closeTemplatePopup()" class="btn-close-popup">Tutup</button></div></div>
-  <div id="settingsPopup" class="popup"><div class="popup-content"><h2>Settings</h2><div class="setting-item"><span>Flash Kamera</span><label class="switch"><input type="checkbox" id="flashToggle" checked><span class="slider"></span></label></div><div class="setting-item"><span>Suara Kamera</span><label class="switch"><input type="checkbox" id="soundToggle" checked><span class="slider"></span></label></div><button onclick="document.getElementById('settingsPopup').style.display='none'" class="btn-close-popup">Tutup</button></div></div>
-  <div id="filterPopup" class="popup"><div class="popup-content"><h2>Filter Kamera</h2><div class="filter-list"><button onclick="setFilter('none')">Normal</button><button onclick="setFilter('grayscale(1)')">Black &amp; White</button><button onclick="setFilter('sepia(1)')">Vintage</button><button onclick="setFilter('contrast(1.2) saturate(1.3)')">Warm</button><button onclick="setFilter('brightness(1.1) contrast(1.1)')">Bright</button><button onclick="setFilter('blur(2px)')">Blur</button></div><button onclick="document.getElementById('filterPopup').style.display='none'" class="btn-close-popup">Tutup</button></div></div>
-  <div id="temaPopup" class="popup"><div class="popup-content"><h2>Pilih Tema Website</h2><div class="tema-list"><button onclick="pilihTema('pink')">🌸 Pink</button><button onclick="pilihTema('creammaroon')">🤎 Cream + Maroon</button></div><button onclick="document.getElementById('temaPopup').style.display='none'" class="btn-close-popup">Tutup</button></div></div>
-  <div id="flash"></div><audio id="shutter" src="/assets/audio/camera.mp3"></audio>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#a83f70">
+  <title>PoseBox — Selamat Datang</title>
+  <link rel="stylesheet" href="/assets/css/auth.css">
+  <style>
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 15% 10%,#f9dce8 0,transparent 42%),linear-gradient(135deg,#fff8fb,#f4e8ef);color:#30232a;font-family:Inter,system-ui,sans-serif}
+    .welcome{min-height:100vh;display:grid;place-items:center;padding:24px}.panel{width:min(100%,460px);padding:clamp(28px,7vw,48px);border:1px solid #ffffffc9;border-radius:28px;background:#ffffffd9;box-shadow:0 24px 80px #74344a1c;text-align:center}
+    .brand{display:inline-block;margin-bottom:28px;color:#a83f70;font-size:30px;font-weight:850;letter-spacing:-1.5px;text-decoration:none}.eyebrow{font-size:12px;font-weight:750;letter-spacing:2px;color:#a83f70;text-transform:uppercase}
+    h1{font-size:clamp(30px,8vw,42px);line-height:1.12;letter-spacing:-1.5px;margin:12px 0}.desc{color:#786b72;line-height:1.65;margin:0 auto 30px;max-width:320px}
+    .actions{display:grid;gap:12px}.action{display:block;padding:15px 20px;border-radius:14px;text-decoration:none;font-weight:750;transition:transform .18s,box-shadow .18s}.action:hover{transform:translateY(-2px)}.primary{background:#a83f70;color:white;box-shadow:0 8px 22px #a83f7033}.secondary{border:1px solid #e5cbd7;color:#8f315e;background:#fff}.foot{margin-top:24px;color:#9b8d94;font-size:12px}
+  </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="/assets/js/supabaseClient.js"></script><script src="/assets/js/auth.js"></script><script src="/assets/js/templates.js"></script><script src="/assets/js/script.js"></script>
-</body></html>
+  <script src="/assets/js/supabaseClient.js"></script>
+  <script>
+    (async function(){
+      try {
+        if (!window.supabaseClient?.auth) throw new Error('Supabase client unavailable');
+        const {data,error}=await window.supabaseClient.auth.getSession();
+        if(error) throw error;
+        if(data?.session) location.replace('/photobooth.html');
+        else document.documentElement.classList.add('ready');
+      } catch(error) {
+        console.error('PoseBox session check failed:',error);
+        document.documentElement.classList.add('ready');
+        const note=document.getElementById('status');
+        if(note) note.textContent='Tidak dapat memeriksa sesi. Periksa koneksi internet lalu coba lagi.';
+      }
+    })();
+  </script>
+  <style>html:not(.ready) body{visibility:hidden}</style>
+</head>
+<body>
+  <main class="welcome">
+    <section class="panel">
+      <a class="brand" href="/">PoseBox</a>
+      <div class="eyebrow">Your moments, your way</div>
+      <h1>Abadikan momen terbaikmu.</h1>
+      <p class="desc">Buat photo strip seru dan simpan setiap momen spesial bersama PoseBox.</p>
+      <div class="actions">
+        <a class="action primary" href="/pages/auth/login.html">Login</a>
+        <a class="action secondary" href="/pages/auth/register.html">Buat Akun</a>
+      </div>
+      <p id="status" class="foot">Masuk atau daftar untuk mulai menggunakan PhotoBooth.</p>
+    </section>
+  </main>
+</body>
+</html>
