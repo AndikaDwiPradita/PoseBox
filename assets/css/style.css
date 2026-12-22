@@ -730,11 +730,11 @@ video {
 }
 .template-item img {
   width: 100%;
+  height: auto;
+  display: block;
   border-radius: 8px;
   background: #fff;
-  aspect-ratio: 1 / 1.1;
-  object-fit: cover;
-  max-height: 80px;
+  object-fit: contain;
 }
 .template-item .template-name {
   margin-top: 3px;
