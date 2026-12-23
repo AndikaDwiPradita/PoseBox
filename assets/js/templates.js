@@ -119,8 +119,10 @@
     }
   }
 
+  // Custom Template dinonaktifkan sementara. Data localStorage tetap disimpan
+  // agar bisa dipulihkan saat fitur ini diaktifkan kembali.
   function getAllTemplates() {
-    return [...defaultTemplates, ...getCustomTemplates()];
+    return defaultTemplates.slice();
   }
 
   function getTemplate(id) {
