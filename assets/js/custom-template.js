@@ -157,6 +157,12 @@ function init() {
             state.stickerImage = editing.stickerImage;
             dom.stickerImage.src = editing.stickerImage;
             dom.stickerImage.style.display = 'block';
+            state.uploadMode = 'dual';
+            const dualRadio = document.querySelector('input[name="uploadMode"][value="dual"]');
+            if (dualRadio) dualRadio.checked = true;
+            dom.uploadStickerArea.style.display = 'block';
+        } else {
+            state.uploadMode = 'single';
         }
     } else {
         createDefaultSlots();
@@ -1010,13 +1016,15 @@ function importJSON() {
 // SIMPAN TEMPLATE & MASUK KE LOCALSTORAGE OTOMATIS KE INDEX.HTML
 // ============================================================
 function saveTemplate() {
+    const isDual = state.uploadMode === 'dual';
     const newTemplate = {
         id: editingTemplateId || ('custom-' + Date.now()),
         name: state.templateName || 'Custom Template',
         category: state.category || 'General',
         thumbnail: state.backgroundImage || '',
         bgImage: state.backgroundImage || '',
-        stickerImage: state.stickerImage || '',
+        stickerImage: isDual ? (state.stickerImage || '') : '',
+        uploadMode: isDual ? 'dual' : 'single',
         bgColor: '#ffffff',
         textColor: '#333333',
         canvasWidth: 800,
@@ -1060,6 +1068,16 @@ function bindEvents() {
 
     dom.uploadBackground.addEventListener('change', e => handleUpload(e, 'background'));
     dom.uploadSticker.addEventListener('change', e => handleUpload(e, 'sticker'));
+
+    document.querySelectorAll('input[name="uploadMode"]').forEach(radio => {
+        radio.addEventListener('change', (e) => {
+            state.uploadMode = e.target.value;
+            const dual = state.uploadMode === 'dual';
+            dom.uploadStickerArea.style.display = dual ? 'block' : 'none';
+            dom.stickerImage.style.display = dual && state.stickerImage ? 'block' : 'none';
+            setStatus(dual ? 'Mode 2 gambar: stiker di atas foto, foto di atas background' : 'Mode 1 gambar: foto langsung di atas background', 'info');
+        });
+    });
 
     dom.zoomInBtn.addEventListener('click', zoomIn);
     dom.zoomOutBtn.addEventListener('click', zoomOut);
