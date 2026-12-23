@@ -293,13 +293,26 @@
       const frame = frames[i];
       const img = await loadImage(photos[i]);
 
-      // Selalu isi seluruh frame dengan metode COVER. Ukuran foto dihitung
-      // dari rasio sumber terhadap frame, bukan dibatasi dengan contain.
-      const scale = Math.max(frame.w / img.naturalWidth, frame.h / img.naturalHeight);
-      const drawW = img.naturalWidth * scale;
-      const drawH = img.naturalHeight * scale;
-      const drawX = -frame.w / 2 + (frame.w - drawW) / 2;
-      const drawY = -frame.h / 2 + (frame.h - drawH) / 2;
+      // Gunakan dimensi slot dari template.json apa adanya.
+      // Crop dihitung di ruang sumber gambar, lalu dipetakan tepat ke frame.
+      // Ini menghindari pergeseran akibat menghitung ukuran gambar hasil-scale.
+      const frameW = Number(frame.w);
+      const frameH = Number(frame.h);
+      const imageW = img.naturalWidth || img.width;
+      const imageH = img.naturalHeight || img.height;
+      if (!(frameW > 0 && frameH > 0 && imageW > 0 && imageH > 0)) continue;
+
+      const frameRatio = frameW / frameH;
+      const imageRatio = imageW / imageH;
+      let sx = 0, sy = 0, sw = imageW, sh = imageH;
+
+      if (imageRatio > frameRatio) {
+        sw = imageH * frameRatio;
+        sx = (imageW - sw) / 2;
+      } else {
+        sh = imageW / frameRatio;
+        sy = (imageH - sh) / 2;
+      }
 
       ctx.save();
       ctx.globalAlpha = frameOpacity(frame);
@@ -314,10 +327,11 @@
       ctx.fill();
       ctx.restore();
 
-      // Clip sebelum menggambar agar foto tidak keluar dari frame.
+      // Potong bentuk frame, lalu gambar hasil crop tepat dari sudut kiri-atas
+      // sampai sudut kanan-bawah frame dalam koordinat lokal yang terpusat.
       buildFramePath(ctx, frame);
       ctx.clip();
-      ctx.drawImage(img, drawX, drawY, drawW, drawH);
+      ctx.drawImage(img, sx, sy, sw, sh, -frameW / 2, -frameH / 2, frameW, frameH);
       ctx.restore();
 
       // Nomor slot digambar pada koordinat kanvas (tidak ikut rotasi foto).
