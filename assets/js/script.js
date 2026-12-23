@@ -195,6 +195,37 @@
       .catch(() => {});
   }
 
+  function frameOpacity(frame) {
+    const o = Number(frame && frame.opacity);
+    return Number.isFinite(o) ? Math.max(0.1, Math.min(1, o / 100)) : 1;
+  }
+
+  function frameTransform(ctx, frame) {
+    const rot = Number(frame && frame.rotation) || 0;
+    ctx.translate(frame.x + frame.w / 2, frame.y + frame.h / 2);
+    ctx.rotate(rot * Math.PI / 180);
+  }
+
+  function buildFramePath(ctx, frame) {
+    const shape = (frame && frame.shape) || 'rectangle';
+    const hw = frame.w / 2;
+    const hh = frame.h / 2;
+    ctx.beginPath();
+    if (shape === 'circle') {
+      ctx.arc(0, 0, Math.min(hw, hh), 0, Math.PI * 2);
+    } else if (shape === 'rounded') {
+      const r = Math.min(Math.max(Number(frame.radius) || 20, 0) / 100, 0.5) * Math.min(frame.w, frame.h);
+      ctx.moveTo(-hw + r, -hh);
+      ctx.arcTo(hw, -hh, hw, hh, r);
+      ctx.arcTo(hw, hh, -hw, hh, r);
+      ctx.arcTo(-hw, hh, -hw, -hh, r);
+      ctx.arcTo(-hw, -hh, hw, -hh, r);
+      ctx.closePath();
+    } else {
+      ctx.rect(-hw, -hh, frame.w, frame.h);
+    }
+  }
+
   // ============================================================
   // 5. RENDER CANVAS
   // ============================================================
@@ -219,17 +250,22 @@
     const frames = Array.isArray(template.frames) ? template.frames : [];
     frames.forEach((frame, i) => {
       ctx.save();
+      ctx.globalAlpha = frameOpacity(frame);
+      frameTransform(ctx, frame);
+      buildFramePath(ctx, frame);
+
       ctx.strokeStyle = 'rgba(255,255,255,0.3)';
       ctx.lineWidth = 2;
       ctx.setLineDash([5, 5]);
-      ctx.strokeRect(frame.x, frame.y, frame.w, frame.h);
-      ctx.restore();
+      ctx.stroke();
+      ctx.setLineDash([]);
 
       ctx.fillStyle = 'rgba(255,255,255,0.15)';
       ctx.font = '20px Poppins';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(`📷 Slot ${i + 1}`, frame.x + frame.w / 2, frame.y + frame.h / 2);
+      ctx.fillText(`📷 Slot ${i + 1}`, 0, 0);
+      ctx.restore();
     });
 
     await drawSticker(ctx, template, W, H);
@@ -263,23 +299,36 @@
           let h = img.height;
           if (w > frame.w) { h = (h * frame.w) / w; w = frame.w; }
           if (h > frame.h) { w = (w * frame.h) / h; h = frame.h; }
-          const x = frame.x + (frame.w - w) / 2;
-          const y = frame.y + (frame.h - h) / 2;
+          const x = (frame.w - w) / 2;
+          const y = (frame.h - h) / 2;
 
+          ctx.save();
+          ctx.globalAlpha = frameOpacity(frame);
+          frameTransform(ctx, frame);
+
+          // Bingkai putih di belakang foto (mengikuti bentuk & rotasi frame)
           ctx.save();
           ctx.shadowColor = 'rgba(0,0,0,0.15)';
           ctx.shadowBlur = 12;
           ctx.fillStyle = '#fff';
-          ctx.fillRect(x - 12, y - 12, w + 24, h + 24);
-          ctx.shadowBlur = 0;
+          buildFramePath(ctx, frame);
+          ctx.fill();
+          ctx.restore();
+
+          // Foto di-clip sesuai bentuk frame
+          buildFramePath(ctx, frame);
+          ctx.clip();
           ctx.drawImage(img, x, y, w, h);
           ctx.restore();
 
+          ctx.save();
+          ctx.globalAlpha = frameOpacity(frame);
           ctx.font = "bold 20px 'Poppins'";
           ctx.fillStyle = template.textColor || '#333';
           ctx.textAlign = 'left';
           ctx.textBaseline = 'alphabetic';
-          ctx.fillText(`${i + 1}`, x + 15, y + 35);
+          ctx.fillText(`${i + 1}`, frame.x + 15, frame.y + 35);
+          ctx.restore();
           resolve();
         };
         img.onerror = () => resolve();
@@ -451,7 +500,35 @@
 
       item.appendChild(thumb);
       item.appendChild(name);
-      item.addEventListener('click', () => {
+
+      // Tombol aksi hanya untuk template custom
+      const isCustom = tpl.id && String(tpl.id).startsWith('custom-');
+      if (isCustom) {
+        const actions = document.createElement('div');
+        actions.className = 'template-actions';
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.title = 'Edit template';
+        editBtn.textContent = '✏️';
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.title = 'Hapus template';
+        delBtn.textContent = '🗑️';
+        editBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          window.location.href = `/pages/custom-template/custom-template.html?edit=${encodeURIComponent(tpl.id)}`;
+        });
+        delBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          deleteCustomTemplate(tpl.id);
+        });
+        actions.appendChild(editBtn);
+        actions.appendChild(delBtn);
+        item.appendChild(actions);
+      }
+
+      item.addEventListener('click', (e) => {
+        if (e.target.closest('.template-actions')) return;
         selectTemplate(tpl.id);
         templateGrid.querySelectorAll('.template-item').forEach(el => el.classList.remove('selected'));
         item.classList.add('selected');
@@ -459,6 +536,40 @@
       templateGrid.appendChild(item);
     });
     popup.style.display = 'flex';
+  }
+
+  function deleteCustomTemplate(id) {
+    if (!confirm('Hapus template ini?')) return;
+    const tplAPI = getTemplatesAPI();
+    const key = tplAPI.STORAGE_KEY || 'customTemplates';
+    let custom = [];
+    try {
+      custom = JSON.parse(localStorage.getItem(key) || '[]');
+      if (!Array.isArray(custom)) custom = [];
+    } catch (e) {
+      custom = [];
+    }
+    custom = custom.filter(t => t.id !== id);
+    try {
+      localStorage.setItem(key, JSON.stringify(custom));
+    } catch (e) {
+      alert('Gagal menghapus: ' + e.message);
+      return;
+    }
+    const deleted = selectedTemplateId === id;
+    if (deleted) {
+      const all = tplAPI.getAllTemplates();
+      const first = all[0];
+      selectedTemplateId = first ? first.id : null;
+      const nameEl = document.getElementById('selectedTemplateName');
+      if (nameEl) nameEl.textContent = first ? first.name : '';
+      if (resultCanvas) refreshCanvas();
+    }
+    // Re-render popup jika masih terbuka
+    const popup = document.getElementById('templatePopup');
+    if (popup && popup.style.display === 'flex') {
+      openTemplatePopup();
+    }
   }
 
   function closeTemplatePopup() {

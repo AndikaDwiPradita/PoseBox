@@ -39,6 +39,9 @@ const state = {
     pendingUpdate: false,
 };
 
+// ID template custom yang sedang diedit (mode ?edit=...)
+let editingTemplateId = null;
+
 // ============================================================
 // DOM REFS
 // ============================================================
@@ -59,7 +62,7 @@ const dom = {
     exportJsonBtn: $('exportJsonBtn'),
     importJsonBtn: $('importJsonBtn'),
     importJsonInput: $('importJsonInput'),
-    statusMessage: $('statusMessage'),
+    statusMessage: $('statusInfo'),
     canvasStage: $('canvasStage'),
     canvasGrid: $('canvasGrid'),
     templateImage: $('templateImage'),
@@ -105,6 +108,71 @@ const dom = {
 // INIT
 // ============================================================
 function init() {
+    // Cek mode edit: /pages/custom-template/custom-template.html?edit=custom-xxx
+    let editing = null;
+    try {
+        const editId = new URLSearchParams(window.location.search).get('edit');
+        if (editId && window.PBTemplates && typeof window.PBTemplates.getCustomTemplates === 'function') {
+            editing = window.PBTemplates.getCustomTemplates().find(t => t.id === editId) || null;
+        }
+    } catch (e) {
+        editing = null;
+    }
+
+    if (editing) {
+        editingTemplateId = editing.id;
+        state.templateName = editing.name || 'My Template';
+        state.category = editing.category || 'General';
+
+        const rawFrames = Array.isArray(editing.frames) ? editing.frames : [];
+        if (rawFrames.length > 0) {
+            state.slots = rawFrames.map((f, i) => {
+                const w = Number(f.w ?? f.width);
+                const h = Number(f.h ?? f.height);
+                const radius = Number(f.radius);
+                const opacity = Number(f.opacity);
+                return {
+                    id: i + 1,
+                    x: Math.max(0, Number(f.x) || 0),
+                    y: Math.max(0, Number(f.y) || 0),
+                    width: Number.isFinite(w) ? Math.max(20, w) : 300,
+                    height: Number.isFinite(h) ? Math.max(20, h) : 400,
+                    rotation: Number.isFinite(Number(f.rotation)) ? Number(f.rotation) : 0,
+                    radius: Number.isFinite(radius) ? Math.max(0, Math.min(50, radius)) : 0,
+                    opacity: Number.isFinite(opacity) ? Math.max(10, Math.min(100, opacity)) : 100,
+                    shape: ['rectangle', 'rounded', 'circle'].includes(f.shape) ? f.shape : 'rectangle',
+                };
+            });
+            state.nextId = state.slots.reduce((max, s) => Math.max(max, s.id), 0) + 1;
+        } else {
+            createDefaultSlots();
+        }
+
+        if (typeof editing.bgImage === 'string' && editing.bgImage) {
+            state.backgroundImage = editing.bgImage;
+            dom.templateImage.src = editing.bgImage;
+            dom.templateImage.style.display = 'block';
+        }
+        if (typeof editing.stickerImage === 'string' && editing.stickerImage) {
+            state.stickerImage = editing.stickerImage;
+            dom.stickerImage.src = editing.stickerImage;
+            dom.stickerImage.style.display = 'block';
+        }
+    } else {
+        createDefaultSlots();
+    }
+    state.selectedId = state.slots[0]?.id || null;
+
+    renderSlots();
+    updateUI();
+    updatePropertyPanel();
+    bindEvents();
+    fitStageToViewport();
+    setStatus(editing ? 'Mode edit: ' + state.templateName : 'Ready', 'info');
+    resetHistory();
+}
+
+function createDefaultSlots() {
     state.slots = [];
     for (let i = 0; i < 3; i++) {
         state.slots.push({
@@ -119,38 +187,28 @@ function init() {
             shape: 'rectangle',
         });
     }
-    state.selectedId = state.slots[0]?.id || null;
-
-    renderSlots();
-    updateUI();
-    updatePropertyPanel();
-    bindEvents();
-    fitStageToViewport();
-    setStatus('Ready', 'info');
-    saveHistory();
 }
 
 // ============================================================
 // HISTORY
 // ============================================================
-function saveHistory() {
-    const snap = JSON.stringify(state.slots);
-    if (state.historyBatch === null) {
-        state.historyBatch = snap;
-        return;
-    }
+function resetHistory() {
+    state.history = [JSON.stringify(state.slots)];
+    state.historyIndex = 0;
+    state.historyBatch = null;
+    updateUndoRedoButtons();
 }
 
 function pushHistory() {
-    if (state.historyBatch === null) return;
-    const finalSnap = JSON.stringify(state.slots);
-    const last = state.history[state.historyIndex];
-    if (last !== finalSnap) {
-        state.history = state.history.slice(0, state.historyIndex + 1);
-        state.history.push(finalSnap);
-        state.historyIndex = state.history.length - 1;
-        if (state.history.length > 100) state.history.shift();
+    const snap = JSON.stringify(state.slots);
+    if (state.history.length > 0 && state.history[state.historyIndex] === snap) {
+        updateUndoRedoButtons();
+        return;
     }
+    state.history = state.history.slice(0, state.historyIndex + 1);
+    state.history.push(snap);
+    if (state.history.length > 100) state.history.shift();
+    state.historyIndex = state.history.length - 1;
     state.historyBatch = null;
     updateUndoRedoButtons();
 }
@@ -246,6 +304,13 @@ function resetZoom() {
 // ============================================================
 // RENDER SLOTS
 // ============================================================
+function slotRadiusPercent(slot) {
+    if (!slot) return 0;
+    if (slot.shape === 'circle') return 50;
+    if (slot.shape === 'rounded') return Math.min(Number(slot.radius) || 20, 50);
+    return Math.max(0, Math.min(50, Number(slot.radius) || 0));
+}
+
 function renderSlots() {
     const stage = dom.canvasStage;
     if (!stage) return;
@@ -273,7 +338,7 @@ function renderSlots() {
         el.style.transformOrigin = 'center center';
         el.style.opacity = (slot.opacity || 100) / 100;
         el.style.zIndex = slot.id + 10;
-        const radius = slot.shape === 'circle' ? 50 : slot.shape === 'rounded' ? Math.min(slot.radius || 20, 50) : 0;
+        const radius = slotRadiusPercent(slot);
         el.style.borderRadius = radius + '%';
         el.style.border = state.selectedId === slot.id ? '2px solid #00b894' : '2px solid #6c5ce7';
         el.style.background = 'rgba(108, 92, 231, 0.06)';
@@ -722,7 +787,6 @@ function addSlot() {
     renderSlots();
     updateUI();
     updatePropertyPanel();
-    saveHistory();
     pushHistory();
 }
 
@@ -733,7 +797,6 @@ function removeLastSlot() {
     renderSlots();
     updateUI();
     updatePropertyPanel();
-    saveHistory();
     pushHistory();
 }
 
@@ -746,7 +809,6 @@ function removeSelectedSlot() {
     renderSlots();
     updateUI();
     updatePropertyPanel();
-    saveHistory();
     pushHistory();
 }
 
@@ -760,7 +822,6 @@ function duplicateSelected() {
     renderSlots();
     updateUI();
     updatePropertyPanel();
-    saveHistory();
     pushHistory();
 }
 
@@ -768,21 +829,84 @@ function onPropChange(e) {
     const slot = state.slots.find(s => s.id === state.selectedId);
     if (!slot) return;
     const target = e.target;
-    const val = target.type === 'number' ? parseInt(target.value) : target.value;
+    const val = target.type === 'number' ? parseInt(target.value, 10) : target.value;
 
-    startBatchHistory();
-    if (target.id === 'propX') slot.x = Math.max(0, val);
-    if (target.id === 'propY') slot.y = Math.max(0, val);
-    if (target.id === 'propWidth') slot.width = Math.max(20, val);
-    if (target.id === 'propHeight') slot.height = Math.max(20, val);
-    if (target.id === 'propRotation') { slot.rotation = val; dom.rotationDisplay.textContent = `${val}°`; }
-    if (target.id === 'propRadius') { slot.radius = val; dom.radiusDisplay.textContent = `${val}%`; }
-    if (target.id === 'propOpacity') { slot.opacity = val; dom.opacityDisplay.textContent = `${val}%`; }
-    if (target.id === 'propShape') slot.shape = val;
+    if (target.id === 'propX') {
+        slot.x = typeof val === 'number' && !isNaN(val) ? Math.max(0, val) : 0;
+    } else if (target.id === 'propY') {
+        slot.y = typeof val === 'number' && !isNaN(val) ? Math.max(0, val) : 0;
+    } else if (target.id === 'propWidth') {
+        slot.width = typeof val === 'number' && !isNaN(val) ? Math.max(20, val) : 20;
+    } else if (target.id === 'propHeight') {
+        slot.height = typeof val === 'number' && !isNaN(val) ? Math.max(20, val) : 20;
+    } else if (target.id === 'propRotation') {
+        slot.rotation = val;
+        dom.rotationDisplay.textContent = typeof val === 'number' && !isNaN(val) ? `${val}°` : '0°';
+    } else if (target.id === 'propRadius') {
+        slot.radius = typeof val === 'number' && !isNaN(val) ? Math.max(0, Math.min(50, val)) : 0;
+        dom.radiusDisplay.textContent = slot.radius ? `${slot.radius}%` : '0%';
+    } else if (target.id === 'propOpacity') {
+        slot.opacity = typeof val === 'number' && !isNaN(val) ? Math.max(10, Math.min(100, val)) : 100;
+        dom.opacityDisplay.textContent = slot.opacity ? `${slot.opacity}%` : '100%';
+    } else if (target.id === 'propShape') {
+        slot.shape = ['rectangle', 'rounded', 'circle'].includes(val) ? val : 'rectangle';
+    }
 
     renderSlots();
     updatePropertyPanel();
-    finalizeHistory();
+    pushHistory();
+}
+
+function onKeyDown(e) {
+    // Skip if typing in a text/number input
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+
+    // Ctrl+Z → Undo
+    if (e.ctrlKey && e.key === 'z') {
+        e.preventDefault();
+        undo();
+        return;
+    }
+    // Ctrl+Y or Ctrl+Shift+Z → Redo
+    if (e.ctrlKey && (e.key === 'y' || e.key === 'Z')) {
+        e.preventDefault();
+        redo();
+        return;
+    }
+    // Ctrl+D → Duplicate
+    if (e.ctrlKey && e.key === 'd') {
+        e.preventDefault();
+        duplicateSelected();
+        return;
+    }
+    // Delete or Backspace → Remove selected slot
+    if (e.key === 'Delete' || e.key === 'Backspace') {
+        e.preventDefault();
+        if (state.selectedId !== null) {
+            removeSelectedSlot();
+        }
+        return;
+    }
+    // Arrow keys → Nudge selected slot
+    if (state.selectedId === null) return;
+    const slot = state.slots.find(s => s.id === state.selectedId);
+    if (!slot) return;
+    let dx = 0, dy = 0;
+    if (e.key === 'ArrowLeft') dx = -1;
+    if (e.key === 'ArrowRight') dx = 1;
+    if (e.key === 'ArrowUp') dy = -1;
+    if (e.key === 'ArrowDown') dy = 1;
+    // Shift + Arrow = 10px
+    if (e.shiftKey) {
+        dx *= 10; dy *= 10;
+    }
+    if (dx === 0 && dy === 0) return;
+    e.preventDefault();
+    slot.x = Math.max(0, Math.min(slot.x + dx, state.canvasWidth - slot.width));
+    slot.y = Math.max(0, Math.min(slot.y + dy, state.canvasHeight - slot.height));
+    renderSlots();
+    updatePropertyPanel();
+    pushHistory();
 }
 
 function handleUpload(e, type) {
@@ -834,12 +958,62 @@ function exportJSON() {
 }
 
 // ============================================================
+// IMPORT JSON
+// ============================================================
+function importJSON() {
+    const file = dom.importJsonInput.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+        try {
+            const data = JSON.parse(ev.target.result);
+            const photos = data.photos || [];
+            if (!Array.isArray(photos) || photos.length === 0) {
+                setStatus('JSON tidak memiliki photos[]', 'error');
+                return;
+            }
+            if (typeof data.templateName === 'string' && data.templateName) {
+                state.templateName = data.templateName;
+                dom.templateName.value = data.templateName;
+            }
+            if (typeof data.category === 'string' && data.category) {
+                state.category = data.category;
+                dom.category.value = data.category;
+            }
+            state.slots = photos.map((f, i) => ({
+                id: i + 1,
+                x: Math.max(0, Number(f.x) || 0),
+                y: Math.max(0, Number(f.y) || 0),
+                width: Math.max(20, Number(f.width) || 300),
+                height: Math.max(20, Number(f.height) || 400),
+                rotation: Number(f.rotation) || 0,
+                radius: Math.max(0, Math.min(50, Number(f.radius) || 0)),
+                opacity: Math.max(10, Math.min(100, Number(f.opacity) || 100)),
+                shape: ['rectangle', 'rounded', 'circle'].includes(f.shape) ? f.shape : 'rectangle',
+            }));
+            state.nextId = state.slots.reduce((max, s) => Math.max(max, s.id), 0) + 1;
+            state.selectedId = state.slots[0]?.id || null;
+            renderSlots();
+            updateUI();
+            updatePropertyPanel();
+            resetHistory();
+            setStatus(`Import ${photos.length} slot dari JSON`, 'success');
+        } catch (err) {
+            setStatus('Gagal membaca JSON: ' + err.message, 'error');
+        }
+    };
+    reader.readAsText(file);
+    dom.importJsonInput.value = '';
+}
+
+// ============================================================
 // SIMPAN TEMPLATE & MASUK KE LOCALSTORAGE OTOMATIS KE INDEX.HTML
 // ============================================================
 function saveTemplate() {
     const newTemplate = {
-        id: 'custom-' + Date.now(),
+        id: editingTemplateId || ('custom-' + Date.now()),
         name: state.templateName || 'Custom Template',
+        category: state.category || 'General',
         thumbnail: state.backgroundImage || '',
         bgImage: state.backgroundImage || '',
         stickerImage: state.stickerImage || '',
@@ -852,18 +1026,27 @@ function saveTemplate() {
             x: Math.round(s.x),
             y: Math.round(s.y),
             w: Math.round(s.width),
-            h: Math.round(s.height)
+            h: Math.round(s.height),
+            rotation: s.rotation || 0,
+            radius: s.radius || 0,
+            opacity: s.opacity || 100,
+            shape: s.shape || 'rectangle'
         }))
     };
 
     let customTemplates = JSON.parse(localStorage.getItem('customTemplates') || '[]');
-    customTemplates.push(newTemplate);
+    const existingIndex = customTemplates.findIndex(t => t.id === newTemplate.id);
+    if (existingIndex >= 0) {
+        customTemplates[existingIndex] = newTemplate;
+    } else {
+        customTemplates.push(newTemplate);
+    }
     localStorage.setItem('customTemplates', JSON.stringify(customTemplates));
 
-    exportJSON();
-    
-    alert('Template berhasil disimpan dan otomatis ditambahkan ke PoseBox!');
-    window.location.href = '/index.html';
+    setStatus('Template disimpan!', 'success');
+    setTimeout(() => {
+        window.location.href = '/index.html';
+    }, 800);
 }
 
 function bindEvents() {
@@ -892,10 +1075,14 @@ function bindEvents() {
     });
 
     dom.exportJsonBtn.addEventListener('click', exportJSON);
+    dom.importJsonBtn.addEventListener('click', () => dom.importJsonInput.click());
+    dom.importJsonInput.addEventListener('change', importJSON);
     dom.saveTemplateBtn.addEventListener('click', saveTemplate);
 
     dom.undoBtn.addEventListener('click', undo);
     dom.redoBtn.addEventListener('click', redo);
+
+    window.addEventListener('keydown', onKeyDown);
 
     dom.propX.addEventListener('change', onPropChange);
     dom.propY.addEventListener('change', onPropChange);

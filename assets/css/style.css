@@ -728,6 +728,10 @@ video {
   border-color: #b34180;
   background: #fdf0f5;
 }
+.template-item {
+  position: relative;
+}
+
 .template-item img {
   width: 100%;
   height: auto;
@@ -741,6 +745,30 @@ video {
   font-size: 0.65rem;
   font-weight: 600;
   color: #333;
+}
+
+.template-actions {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: flex;
+  gap: 4px;
+  z-index: 5;
+}
+.template-actions button {
+  border: none;
+  background: rgba(255,255,255,0.92);
+  border-radius: 6px;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  font-size: 0.75rem;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+}
+.template-actions button:hover {
+  transform: scale(1.08);
 }
 .btn-close-popup {
   background: #ccc;
