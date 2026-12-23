@@ -291,14 +291,14 @@
     const frames = Array.isArray(template.frames) ? template.frames : [];
     for (let i = 0; i < frames.length && i < photos.length; i++) {
       const frame = frames[i];
-      const img = await loadImage(photos[i]);
-
+      const img = new Image();
+      img.src = photos[i];
+      await new Promise(resolve => {
+        img.onload = () => {
           let w = img.width;
           let h = img.height;
           if (w > frame.w) { h = (h * frame.w) / w; w = frame.w; }
           if (h > frame.h) { w = (w * frame.h) / h; h = frame.h; }
-          const x = (frame.w - w) / 2;
-          const y = (frame.h - h) / 2;
 
           ctx.save();
           ctx.globalAlpha = frameOpacity(frame);
@@ -313,21 +313,24 @@
           ctx.fill();
           ctx.restore();
 
-          // Foto di-clip sesuai bentuk frame
+          // Foto di-clip sesuai bentuk frame, ditempatkan di tengah frame
           buildFramePath(ctx, frame);
           ctx.clip();
-          ctx.drawImage(img, x, y, w, h);
+          ctx.drawImage(img, -w / 2, -h / 2, w, h);
           ctx.restore();
 
-      // Nomor slot digambar pada koordinat kanvas (tidak ikut rotasi foto).
-      ctx.save();
-      ctx.globalAlpha = frameOpacity(frame);
-      ctx.font = "bold 20px 'Poppins'";
-      ctx.fillStyle = template.textColor || '#333';
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'alphabetic';
-      ctx.fillText(`${i + 1}`, frame.x + 15, frame.y + 35);
-      ctx.restore();
+          ctx.save();
+          ctx.globalAlpha = frameOpacity(frame);
+          ctx.font = "bold 20px 'Poppins'";
+          ctx.fillStyle = template.textColor || '#333';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'alphabetic';
+          ctx.fillText(`${i + 1}`, frame.x + 15, frame.y + 35);
+          ctx.restore();
+          resolve();
+        };
+        img.onerror = () => resolve();
+      });
     }
 
     await drawSticker(ctx, template, W, H);
