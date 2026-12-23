@@ -293,46 +293,31 @@
       const frame = frames[i];
       const img = await loadImage(photos[i]);
 
-      // Gunakan dimensi slot dari template.json apa adanya.
-      // Crop dihitung di ruang sumber gambar, lalu dipetakan tepat ke frame.
-      // Ini menghindari pergeseran akibat menghitung ukuran gambar hasil-scale.
-      const frameW = Number(frame.w);
-      const frameH = Number(frame.h);
-      const imageW = img.naturalWidth || img.width;
-      const imageH = img.naturalHeight || img.height;
-      if (!(frameW > 0 && frameH > 0 && imageW > 0 && imageH > 0)) continue;
+          let w = img.width;
+          let h = img.height;
+          if (w > frame.w) { h = (h * frame.w) / w; w = frame.w; }
+          if (h > frame.h) { w = (w * frame.h) / h; h = frame.h; }
+          const x = (frame.w - w) / 2;
+          const y = (frame.h - h) / 2;
 
-      const frameRatio = frameW / frameH;
-      const imageRatio = imageW / imageH;
-      let sx = 0, sy = 0, sw = imageW, sh = imageH;
+          ctx.save();
+          ctx.globalAlpha = frameOpacity(frame);
+          frameTransform(ctx, frame);
 
-      if (imageRatio > frameRatio) {
-        sw = imageH * frameRatio;
-        sx = (imageW - sw) / 2;
-      } else {
-        sh = imageW / frameRatio;
-        sy = (imageH - sh) / 2;
-      }
+          // Bingkai putih di belakang foto (mengikuti bentuk & rotasi frame)
+          ctx.save();
+          ctx.shadowColor = 'rgba(0,0,0,0.15)';
+          ctx.shadowBlur = 12;
+          ctx.fillStyle = '#fff';
+          buildFramePath(ctx, frame);
+          ctx.fill();
+          ctx.restore();
 
-      ctx.save();
-      ctx.globalAlpha = frameOpacity(frame);
-      frameTransform(ctx, frame);
-
-      // Bayangan/bingkai mengikuti ukuran, bentuk, dan rotasi slot.
-      ctx.save();
-      ctx.shadowColor = 'rgba(0,0,0,0.15)';
-      ctx.shadowBlur = 12;
-      ctx.fillStyle = '#fff';
-      buildFramePath(ctx, frame);
-      ctx.fill();
-      ctx.restore();
-
-      // Potong bentuk frame, lalu gambar hasil crop tepat dari sudut kiri-atas
-      // sampai sudut kanan-bawah frame dalam koordinat lokal yang terpusat.
-      buildFramePath(ctx, frame);
-      ctx.clip();
-      ctx.drawImage(img, sx, sy, sw, sh, -frameW / 2, -frameH / 2, frameW, frameH);
-      ctx.restore();
+          // Foto di-clip sesuai bentuk frame
+          buildFramePath(ctx, frame);
+          ctx.clip();
+          ctx.drawImage(img, x, y, w, h);
+          ctx.restore();
 
       // Nomor slot digambar pada koordinat kanvas (tidak ikut rotasi foto).
       ctx.save();
