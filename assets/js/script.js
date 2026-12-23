@@ -299,8 +299,10 @@
           let h = img.height;
           if (w > frame.w) { h = (h * frame.w) / w; w = frame.w; }
           if (h > frame.h) { w = (w * frame.h) / h; h = frame.h; }
-          const x = (frame.w - w) / 2;
-          const y = (frame.h - h) / 2;
+          // frameTransform() memindahkan origin ke tengah frame.
+          // Koordinat foto harus relatif terhadap titik tengah agar tidak bergeser.
+          const x = -frame.w / 2 + (frame.w - w) / 2;
+          const y = -frame.h / 2 + (frame.h - h) / 2;
 
           ctx.save();
           ctx.globalAlpha = frameOpacity(frame);
