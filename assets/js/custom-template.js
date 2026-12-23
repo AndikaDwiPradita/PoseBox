@@ -1015,46 +1015,98 @@ function importJSON() {
 // ============================================================
 // SIMPAN TEMPLATE & MASUK KE LOCALSTORAGE OTOMATIS KE INDEX.HTML
 // ============================================================
-function saveTemplate() {
-    const isDual = state.uploadMode === 'dual';
-    const newTemplate = {
-        id: editingTemplateId || ('custom-' + Date.now()),
-        name: state.templateName || 'Custom Template',
-        category: state.category || 'General',
-        thumbnail: state.backgroundImage || '',
-        bgImage: state.backgroundImage || '',
-        stickerImage: isDual ? (state.stickerImage || '') : '',
-        uploadMode: isDual ? 'dual' : 'single',
-        bgColor: '#ffffff',
-        textColor: '#333333',
-        canvasWidth: 800,
-        canvasHeight: 1890,
-        maxPhotos: state.slots.length,
-        frames: state.slots.map(s => ({
-            x: Math.round(s.x),
-            y: Math.round(s.y),
-            w: Math.round(s.width),
-            h: Math.round(s.height),
-            rotation: s.rotation || 0,
-            radius: s.radius || 0,
-            opacity: s.opacity || 100,
-            shape: s.shape || 'rectangle'
-        }))
+async function createTemplateThumbnail(isDual) {
+    const width = 400;
+    const height = 945;
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('Browser tidak mendukung pembuatan thumbnail.');
+
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, width, height);
+
+    const drawAsset = async (src) => {
+        if (!src) return;
+        const image = new Image();
+        image.src = src;
+        await new Promise((resolve, reject) => {
+            image.onload = resolve;
+            image.onerror = () => reject(new Error('Gagal memuat gambar template untuk thumbnail.'));
+        });
+        const scale = Math.min(width / image.naturalWidth, height / image.naturalHeight);
+        const drawWidth = image.naturalWidth * scale;
+        const drawHeight = image.naturalHeight * scale;
+        ctx.drawImage(image, (width - drawWidth) / 2, (height - drawHeight) / 2, drawWidth, drawHeight);
     };
 
-    let customTemplates = JSON.parse(localStorage.getItem('customTemplates') || '[]');
-    const existingIndex = customTemplates.findIndex(t => t.id === newTemplate.id);
-    if (existingIndex >= 0) {
-        customTemplates[existingIndex] = newTemplate;
-    } else {
-        customTemplates.push(newTemplate);
-    }
-    localStorage.setItem('customTemplates', JSON.stringify(customTemplates));
+    await drawAsset(state.backgroundImage);
+    // Mode 1 hanya background; mode 2 menumpuk sticker transparan di atas background.
+    if (isDual && state.stickerImage) await drawAsset(state.stickerImage);
+    return canvas.toDataURL('image/jpeg', 0.86);
+}
 
-    setStatus('Template disimpan!', 'success');
-    setTimeout(() => {
-        window.location.href = '/index.html';
-    }, 800);
+async function saveTemplate() {
+    const isDual = state.uploadMode === 'dual';
+    if (!state.backgroundImage) {
+        setStatus('Upload background terlebih dahulu.', 'error');
+        return;
+    }
+    if (isDual && !state.stickerImage) {
+        setStatus('Mode 2 gambar membutuhkan file sticker.', 'error');
+        return;
+    }
+
+    const button = dom.saveTemplateBtn;
+    if (button) {
+        button.disabled = true;
+        button.textContent = 'Menyimpan...';
+    }
+
+    try {
+        const thumbnail = await createTemplateThumbnail(isDual);
+        const newTemplate = {
+            id: editingTemplateId || ('custom-' + Date.now()),
+            name: state.templateName || 'Custom Template',
+            category: state.category || 'General',
+            thumbnail,
+            bgImage: state.backgroundImage || '',
+            stickerImage: isDual ? (state.stickerImage || '') : '',
+            uploadMode: isDual ? 'dual' : 'single',
+            bgColor: '#ffffff',
+            textColor: '#333333',
+            canvasWidth: 800,
+            canvasHeight: 1890,
+            maxPhotos: state.slots.length,
+            frames: state.slots.map(s => ({
+                x: Math.round(s.x),
+                y: Math.round(s.y),
+                w: Math.round(s.width),
+                h: Math.round(s.height),
+                rotation: s.rotation || 0,
+                radius: s.radius || 0,
+                opacity: s.opacity || 100,
+                shape: s.shape || 'rectangle'
+            }))
+        };
+
+        const customTemplates = JSON.parse(localStorage.getItem('customTemplates') || '[]');
+        const existingIndex = customTemplates.findIndex(t => t.id === newTemplate.id);
+        if (existingIndex >= 0) customTemplates[existingIndex] = newTemplate;
+        else customTemplates.push(newTemplate);
+        localStorage.setItem('customTemplates', JSON.stringify(customTemplates));
+
+        setStatus('Template disimpan!', 'success');
+        setTimeout(() => { window.location.href = '/index.html'; }, 800);
+    } catch (error) {
+        console.error('Gagal menyimpan template:', error);
+        setStatus('Gagal menyimpan: ' + error.message, 'error');
+        if (button) {
+            button.disabled = false;
+            button.textContent = '💾 Simpan Template';
+        }
+    }
 }
 
 function bindEvents() {
