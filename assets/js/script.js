@@ -291,50 +291,44 @@
     const frames = Array.isArray(template.frames) ? template.frames : [];
     for (let i = 0; i < frames.length && i < photos.length; i++) {
       const frame = frames[i];
-      const img = new Image();
-      img.src = photos[i];
-      await new Promise(resolve => {
-        img.onload = () => {
-          let w = img.width;
-          let h = img.height;
-          if (w > frame.w) { h = (h * frame.w) / w; w = frame.w; }
-          if (h > frame.h) { w = (w * frame.h) / h; h = frame.h; }
-          // frameTransform() memindahkan origin ke tengah frame.
-          // Koordinat foto harus relatif terhadap titik tengah agar tidak bergeser.
-          const x = -frame.w / 2 + (frame.w - w) / 2;
-          const y = -frame.h / 2 + (frame.h - h) / 2;
+      const img = await loadImage(photos[i]);
 
-          ctx.save();
-          ctx.globalAlpha = frameOpacity(frame);
-          frameTransform(ctx, frame);
+      // Selalu isi seluruh frame dengan metode COVER. Ukuran foto dihitung
+      // dari rasio sumber terhadap frame, bukan dibatasi dengan contain.
+      const scale = Math.max(frame.w / img.naturalWidth, frame.h / img.naturalHeight);
+      const drawW = img.naturalWidth * scale;
+      const drawH = img.naturalHeight * scale;
+      const drawX = -frame.w / 2 + (frame.w - drawW) / 2;
+      const drawY = -frame.h / 2 + (frame.h - drawH) / 2;
 
-          // Bingkai putih di belakang foto (mengikuti bentuk & rotasi frame)
-          ctx.save();
-          ctx.shadowColor = 'rgba(0,0,0,0.15)';
-          ctx.shadowBlur = 12;
-          ctx.fillStyle = '#fff';
-          buildFramePath(ctx, frame);
-          ctx.fill();
-          ctx.restore();
+      ctx.save();
+      ctx.globalAlpha = frameOpacity(frame);
+      frameTransform(ctx, frame);
 
-          // Foto di-clip sesuai bentuk frame
-          buildFramePath(ctx, frame);
-          ctx.clip();
-          ctx.drawImage(img, x, y, w, h);
-          ctx.restore();
+      // Bayangan/bingkai mengikuti ukuran, bentuk, dan rotasi slot.
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,0.15)';
+      ctx.shadowBlur = 12;
+      ctx.fillStyle = '#fff';
+      buildFramePath(ctx, frame);
+      ctx.fill();
+      ctx.restore();
 
-          ctx.save();
-          ctx.globalAlpha = frameOpacity(frame);
-          ctx.font = "bold 20px 'Poppins'";
-          ctx.fillStyle = template.textColor || '#333';
-          ctx.textAlign = 'left';
-          ctx.textBaseline = 'alphabetic';
-          ctx.fillText(`${i + 1}`, frame.x + 15, frame.y + 35);
-          ctx.restore();
-          resolve();
-        };
-        img.onerror = () => resolve();
-      });
+      // Clip sebelum menggambar agar foto tidak keluar dari frame.
+      buildFramePath(ctx, frame);
+      ctx.clip();
+      ctx.drawImage(img, drawX, drawY, drawW, drawH);
+      ctx.restore();
+
+      // Nomor slot digambar pada koordinat kanvas (tidak ikut rotasi foto).
+      ctx.save();
+      ctx.globalAlpha = frameOpacity(frame);
+      ctx.font = "bold 20px 'Poppins'";
+      ctx.fillStyle = template.textColor || '#333';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillText(`${i + 1}`, frame.x + 15, frame.y + 35);
+      ctx.restore();
     }
 
     await drawSticker(ctx, template, W, H);
