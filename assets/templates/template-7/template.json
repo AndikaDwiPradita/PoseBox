@@ -1,0 +1,18 @@
+{
+  "id": "template-7",
+  "name": "Template 7 (Polaroid Red)",
+  "thumbnail": "/assets/templates/template-7/thumbnail.png",
+  "bgImage": "/assets/templates/template-7/background.png",
+  "stickerImage": "/assets/templates/template-7/sticker.png",
+  "bgColor": "#ffe4e1",
+  "textColor": "#cc3366",
+  "canvasWidth": 800,
+  "canvasHeight": 1890,
+  "maxPhotos": 4,
+  "frames": [
+    { "x": 80, "y": 100, "w": 640, "h": 460 },
+    { "x": 80, "y": 560, "w": 640, "h": 460 },
+    { "x": 80, "y": 1020, "w": 640, "h": 460 },
+    { "x": 80, "y": 1480, "w": 640, "h": 460 }
+  ]
+}

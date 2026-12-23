@@ -1,0 +1,17 @@
+{
+  "id": "template-6",
+  "name": "Template 6 (Grid Yellow)",
+  "thumbnail": "/assets/templates/template-6/thumbnail.png",
+  "bgImage": "/assets/templates/template-6/background.png",
+  "stickerImage": "/assets/templates/template-6/sticker.png",
+  "bgColor": "#fff5d7",
+  "textColor": "#d4a017",
+  "canvasWidth": 800,
+  "canvasHeight": 1890,
+  "maxPhotos": 3,
+  "frames": [
+    { "x": 80, "y": 140, "w": 640, "h": 500 },
+    { "x": 80, "y": 750, "w": 640, "h": 500 },
+    { "x": 80, "y": 1350, "w": 640, "h": 500 }
+  ]
+}

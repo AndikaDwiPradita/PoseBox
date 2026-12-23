@@ -1,0 +1,17 @@
+{
+  "id": "template-8",
+  "name": "Template 8 (Minimal Beige)",
+  "thumbnail": "/assets/templates/template-8/thumbnail.png",
+  "bgImage": "/assets/templates/template-8/background.png",
+  "stickerImage": "/assets/templates/template-8/sticker.png",
+  "bgColor": "#f5e6d3",
+  "textColor": "#8b5a2b",
+  "canvasWidth": 800,
+  "canvasHeight": 1890,
+  "maxPhotos": 3,
+  "frames": [
+    { "x": 100, "y": 120, "w": 600, "h": 500 },
+    { "x": 100, "y": 740, "w": 600, "h": 500 },
+    { "x": 100, "y": 1360, "w": 600, "h": 500 }
+  ]
+}
