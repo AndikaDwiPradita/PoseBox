@@ -297,8 +297,9 @@
         img.onload = () => {
           let w = img.width;
           let h = img.height;
-          if (w > frame.w) { h = (h * frame.w) / w; w = frame.w; }
-          if (h > frame.h) { w = (w * frame.h) / h; h = frame.h; }
+          const scale = Math.max(frame.w / w, frame.h / h);
+          w *= scale;
+          h *= scale;
 
           ctx.save();
           ctx.globalAlpha = frameOpacity(frame);
