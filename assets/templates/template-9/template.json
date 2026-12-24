@@ -1,0 +1,32 @@
+{
+  "id": "template-9",
+  "name": "Template 9 (Red Plaid)",
+  "thumbnail": "/assets/templates/template-9/thumbnail.png",
+  "bgImage": "/assets/templates/template-9/background.png",
+  "stickerImage": "/assets/templates/template-9/sticker.png",
+  "bgColor": "#b51d25",
+  "textColor": "#ffffff",
+  "canvasWidth": 800,
+  "canvasHeight": 1890,
+  "maxPhotos": 3,
+  "frames": [
+    {
+      "x": 178,
+      "y": 130,
+      "w": 444,
+      "h": 340
+    },
+    {
+      "x": 178,
+      "y": 571,
+      "w": 444,
+      "h": 340
+    },
+    {
+      "x": 178,
+      "y": 1013,
+      "w": 444,
+      "h": 340
+    }
+  ]
+}
