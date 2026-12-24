@@ -16,6 +16,7 @@
   let photos = [];
 
   const video = document.getElementById('video');
+  let cameraStartButton = null;
   const resultCanvas = document.getElementById('resultCanvas');
   const previewOverlay = document.getElementById('previewOverlay');
   const photoSlots = document.getElementById('photoSlots');
@@ -40,23 +41,50 @@
   // ============================================================
   // 1. KAMERA
   // ============================================================
+  function setupCameraRetryButton() {
+    if (cameraStartButton || !video) return;
+    const cameraBox = video.closest('.kamera');
+    if (!cameraBox) return;
+    cameraStartButton = document.createElement('button');
+    cameraStartButton.type = 'button';
+    cameraStartButton.textContent = 'Aktifkan Kamera';
+    cameraStartButton.style.cssText = 'position:absolute;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);padding:12px 18px;border:0;border-radius:24px;background:#b34180;color:#fff;font-weight:700;cursor:pointer;display:none;';
+    cameraStartButton.addEventListener('click', () => bukaKamera(currentMode));
+    cameraBox.appendChild(cameraStartButton);
+  }
+
   async function bukaKamera(mode) {
     if (!video) return;
+    setupCameraRetryButton();
+    if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      const message = 'Kamera memerlukan HTTPS dan browser yang mendukung akses kamera.';
+      if (cameraStartButton) { cameraStartButton.style.display = 'block'; cameraStartButton.textContent = 'Coba Aktifkan Kamera'; }
+      showNotice(message);
+      return;
+    }
     if (stream) {
       stream.getTracks().forEach(track => track.stop());
       stream = null;
     }
     try {
       stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: mode },
+        video: { facingMode: { ideal: mode } },
         audio: false
       });
+      video.setAttribute('playsinline', '');
+      video.muted = true;
+      video.autoplay = true;
       video.srcObject = stream;
       await video.play();
+      if (cameraStartButton) cameraStartButton.style.display = 'none';
       applyMirror();
     } catch (err) {
-      console.warn('Kamera tidak tersedia:', err.message);
-      showNotice('Kamera tidak tersedia: ' + err.message);
+      console.warn('Kamera tidak tersedia:', err.name, err.message);
+      if (cameraStartButton) {
+        cameraStartButton.style.display = 'block';
+        cameraStartButton.textContent = 'Ketuk untuk membuka kamera';
+      }
+      showNotice('Kamera gagal dibuka (' + (err.name || 'Error') + '): ' + err.message);
     }
   }
 
