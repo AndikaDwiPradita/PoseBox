@@ -1,0 +1,32 @@
+{
+  "id": "template-10",
+  "name": "Template 10 (Christmas)",
+  "thumbnail": "/assets/templates/template-10/28.png",
+  "bgImage": "/assets/templates/template-10/29.png",
+  "stickerImage": "/assets/templates/template-10/30.png",
+  "bgColor": "#b20d08",
+  "textColor": "#ffffff",
+  "canvasWidth": 800,
+  "canvasHeight": 1890,
+  "maxPhotos": 3,
+  "frames": [
+    {
+      "x": 196,
+      "y": 92,
+      "w": 408,
+      "h": 532
+    },
+    {
+      "x": 196,
+      "y": 680,
+      "w": 408,
+      "h": 531
+    },
+    {
+      "x": 196,
+      "y": 1267,
+      "w": 408,
+      "h": 531
+    }
+  ]
+}
