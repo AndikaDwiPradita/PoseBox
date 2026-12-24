@@ -1,0 +1,42 @@
+{
+  "id": "template-7",
+  "name": "Template 7 (Green Marble)",
+  "thumbnail": "/assets/templates/template-7/thumbnail.png",
+  "bgImage": "/assets/templates/template-7/background.png",
+  "stickerImage": "/assets/templates/template-7/sticker.png",
+  "bgColor": "#f4f7ef",
+  "textColor": "#285b2d",
+  "canvasWidth": 800,
+  "canvasHeight": 1890,
+  "maxPhotos": 4,
+  "frames": [
+    {
+      "x": 149,
+      "y": 80,
+      "w": 511,
+      "h": 333,
+      "rotation": -1.8
+    },
+    {
+      "x": 140,
+      "y": 462,
+      "w": 520,
+      "h": 332,
+      "rotation": 1.6
+    },
+    {
+      "x": 140,
+      "y": 842,
+      "w": 520,
+      "h": 332,
+      "rotation": -1.7
+    },
+    {
+      "x": 145,
+      "y": 1220,
+      "w": 520,
+      "h": 334,
+      "rotation": 1.8
+    }
+  ]
+}
