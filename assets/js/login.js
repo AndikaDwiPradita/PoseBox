@@ -1,107 +1,73 @@
-/**
- * login.js - Native Supabase Auth Login
- */
+/** PoseBox email/password login and password recovery. */
+const usernameRef = document.getElementById('username');
+const passwordRef = document.getElementById('password');
+const eyeL = document.querySelector('.eyeball-l');
+const eyeR = document.querySelector('.eyeball-r');
+const handL = document.querySelector('.hand-l');
+const handR = document.querySelector('.hand-r');
 
-let usernameRef = document.getElementById("username");
-let passwordRef = document.getElementById("password");
-let eyeL = document.querySelector(".eyeball-l");
-let eyeR = document.querySelector(".eyeball-r");
-let handL = document.querySelector(".hand-l");
-let handR = document.querySelector(".hand-r");
-
-let normalEyeStyle = () => {
-  if (eyeL) eyeL.style.cssText = `left:0.6em; top: 0.6em;`;
-  if (eyeR) eyeR.style.cssText = `right:0.6em; top:0.6em;`;
-};
-
-let normalHandStyle = () => {
-  if (handL) handL.style.cssText = `height: 2.81em; top:8.4em; left:7.5em; transform: rotate(0deg);`;
-  if (handR) handR.style.cssText = `height: 2.81em; top: 8.4em; right: 7.5em; transform: rotate(0deg)`;
-};
-
-usernameRef?.addEventListener("focus", () => {
-  if (eyeL) eyeL.style.cssText = `left: 0.75em; top: 1.12em;`;
-  if (eyeR) eyeR.style.cssText = `right: 0.75em; top: 1.12em;`;
-  normalHandStyle();
-});
-
-passwordRef?.addEventListener("focus", () => {
-  if (handL) handL.style.cssText = `height: 6.56em; top: 3.87em; left: 11.75em; transform: rotate(-155deg);`;
-  if (handR) handR.style.cssText = `height: 6.56em; top: 3.87em; right: 11.75em; transform: rotate(155deg);`;
-  normalEyeStyle();
-});
-
-document.addEventListener("click", (e) => {
-  let clickedElem = e.target;
-  if (clickedElem != usernameRef && clickedElem != passwordRef) {
-    normalEyeStyle();
-    normalHandStyle();
-  }
-});
-
-async function loginUser(email, password) {
-  try {
-    const { data, error } = await window.supabaseClient.auth.signInWithPassword({
-      email: email,
-      password: password,
-    });
-
-    if (error) throw error;
-
-    if (data.session && data.user) {
-      // Ambil profile dari database
-      const { data: profile } = await window.supabaseClient
-        .from('profiles')
-        .select('*')
-        .eq('id', data.user.id)
-        .single();
-
-      const userObj = {
-        id: data.user.id,
-        email: data.user.email,
-        avatar_url: '/assets/img/default-avatar.png',
-        role: profile?.role || 'free',
-        ...profile
-      };
-
-      if (window.PBAuth && window.PBAuth.setUser) {
-        window.PBAuth.setUser(userObj);
-      } else {
-        localStorage.setItem('user', JSON.stringify(userObj));
-      }
-
-      alert('Login berhasil!');
-      // Ambil redirect URL dari parameter URL, default ke /index.html
-      const urlParams = new URLSearchParams(window.location.search);
-      const redirectUrl = urlParams.get('redirect') || '/index.html';
-      window.location.href = redirectUrl;
-    }
-  } catch (error) {
-    alert('Login Gagal: ' + error.message);
-    console.error('Login error:', error);
-  }
+function normalLoginEyes() {
+  if (eyeL) eyeL.style.cssText = 'left:0.6em; top:0.6em;';
+  if (eyeR) eyeR.style.cssText = 'right:0.6em; top:0.6em;';
 }
-
-document.getElementById("loginForm")?.addEventListener("submit", function (event) {
-  event.preventDefault();
-  const identifier = (document.getElementById("username")?.value || '').trim();
-  const password = (document.getElementById("password")?.value || '').trim();
-  
-  if (!identifier || !password) {
-    return alert("Isi semua field!");
+function normalLoginHands() {
+  if (handL) handL.style.cssText = 'height:2.81em; top:8.4em; left:7.5em; transform:rotate(0deg);';
+  if (handR) handR.style.cssText = 'height:2.81em; top:8.4em; right:7.5em; transform:rotate(0deg);';
+}
+usernameRef?.addEventListener('focus', () => {
+  if (eyeL) eyeL.style.cssText = 'left:0.75em; top:1.12em;';
+  if (eyeR) eyeR.style.cssText = 'right:0.75em; top:1.12em;';
+  normalLoginHands();
+});
+passwordRef?.addEventListener('focus', () => {
+  if (handL) handL.style.cssText = 'height:6.56em; top:3.87em; left:11.75em; transform:rotate(-155deg);';
+  if (handR) handR.style.cssText = 'height:6.56em; top:3.87em; right:11.75em; transform:rotate(155deg);';
+  normalLoginEyes();
+});
+document.addEventListener('click', (event) => {
+  if (event.target !== usernameRef && event.target !== passwordRef) {
+    normalLoginEyes(); normalLoginHands();
   }
-
-  // Jika user memasukkan nama/username (bukan email), kita bisa coba query atau langsung error. 
-  // Tapi standar Supabase Auth menggunakan email. Kita beri tahu jika bukan format email.
-  loginUser(identifier, password);
 });
 
-document.getElementById("registerLink")?.addEventListener("click", (e) => {
-  e.preventDefault();
-  window.location.href = '/pages/auth/register.html';
+document.getElementById('loginForm')?.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const email = (usernameRef?.value || '').trim().toLowerCase();
+  const password = passwordRef?.value || '';
+  if (!email || !password) return alert('Email dan password wajib diisi.');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return alert('Masukkan alamat email yang valid.');
+
+  const button = event.currentTarget.querySelector('button[type="submit"]');
+  if (button) button.disabled = true;
+  try {
+    const { data, error } = await window.supabaseClient.auth.signInWithPassword({ email, password });
+    if (error) throw error;
+    await window.PBAuth.loadCurrentUser(data.user);
+    const requested = new URLSearchParams(location.search).get('redirect') || '/index.html';
+    const safeTarget = requested.startsWith('/') && !requested.startsWith('//') ? requested : '/index.html';
+    location.replace(safeTarget);
+  } catch (error) {
+    alert('Login gagal: ' + error.message);
+  } finally {
+    if (button) button.disabled = false;
+  }
 });
 
-document.getElementById("forgotPassword")?.addEventListener("click", (e) => {
-  e.preventDefault();
-  alert("Fitur reset password menggunakan email Supabase.");
+document.getElementById('registerLink')?.addEventListener('click', (event) => {
+  event.preventDefault(); location.href = '/pages/auth/register.html';
+});
+
+document.getElementById('forgotPassword')?.addEventListener('click', async (event) => {
+  event.preventDefault();
+  const email = (usernameRef?.value || '').trim().toLowerCase();
+  if (!email) return alert('Isi email terlebih dahulu, lalu klik Forgot Password.');
+  try {
+    const { error } = await window.supabaseClient.auth.resetPasswordForEmail(email, {
+      redirectTo: location.origin + '/pages/auth/reset-password.html'
+    });
+    if (error) throw error;
+    alert('Link reset password telah dikirim jika email tersebut terdaftar.');
+  } catch (error) {
+    alert('Gagal mengirim link reset password: ' + error.message);
+  }
 });

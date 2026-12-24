@@ -4,20 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Pose Box</title>
-  <!-- AUTH GATE: cek login sebelum body dirender agar tidak ada flicker photobooth -->
-  <script>
-    (function () {
-      try {
-        var isAuthPage = location.pathname.indexOf('/pages/auth/') !== -1;
-        var logged = false;
-        try { logged = !!JSON.parse(localStorage.getItem('user') || 'null'); } catch (e) {}
-        if (!logged && !isAuthPage) {
-          location.replace('/pages/auth/login.html?redirect=' + encodeURIComponent(location.pathname + location.search));
-        }
-      } catch (e) {}
-    })();
-  </script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
   <link rel="stylesheet" href="/assets/css/style.css">
 </head>
 <body>

@@ -15,22 +15,22 @@
 
       <div class="userpass">
         <i class="fa-solid fa-user"></i>
-        <input type="text" id="name" placeholder="Nama lengkap" required />
+        <input type="text" id="name" placeholder="Nama lengkap" autocomplete="name" maxlength="80" required />
       </div>
 
       <div class="userpass">
         <i class="fa-solid fa-envelope"></i>
-        <input type="email" id="email" placeholder="Email" required />
+        <input type="email" id="email" placeholder="Email" autocomplete="email" required />
       </div>
 
       <div class="userpass">
         <i class="fa-solid fa-unlock"></i>
-        <input type="password" id="password" placeholder="Password (min 6 karakter)" required />
+        <input type="password" id="password" placeholder="Password (min 8 karakter)" autocomplete="new-password" minlength="8" required />
       </div>
 
       <div class="userpass">
         <i class="fa-solid fa-lock"></i>
-        <input type="password" id="password_confirmation" placeholder="Konfirmasi Password" required />
+        <input type="password" id="password_confirmation" placeholder="Konfirmasi Password" autocomplete="new-password" minlength="8" required />
       </div>
 
       <button type="submit" class="register__button">Daftar</button>
