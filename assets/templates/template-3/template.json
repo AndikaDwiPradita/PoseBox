@@ -4,8 +4,12 @@
   "thumbnail": "/assets/templates/template-3/thumbnail.png",
   "bgImage": "/assets/templates/template-3/background.png",
   "stickerImage": "/assets/templates/template-3/sticker.png",
-  "bgColor": "#f4e1c1", textColor: "#6b3e1f",
+  "bgColor": "#f4e1c1",
+  "textColor": "#6b3e1f",
   "canvasWidth": 800,
-  "canvasHeight": 1890, maxPhotos: 1,
-  "frames": [ { "x": 198, "y": 711, "w": 403, "h": 535 } ]
+  "canvasHeight": 1890,
+  "maxPhotos": 1,
+  "frames": [
+    { "x": 198, "y": 711, "w": 403, "h": 535 }
+  ]
 }
