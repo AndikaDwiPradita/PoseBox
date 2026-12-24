@@ -9,19 +9,15 @@
   const STORAGE_KEY = 'customTemplates';
 
   // Fallback bila fetch gagal (mis. dibuka lewat file://)
-  const FALLBACK_TEMPLATES = [
+    const FALLBACK_TEMPLATES = [
     {
       id: 'template-1', name: 'Template 1 (Pink)',
       thumbnail: '/assets/templates/template-1/thumbnail.png',
       bgImage: '/assets/templates/template-1/background.png',
       stickerImage: '/assets/templates/template-1/sticker.png',
       bgColor: '#ffe4ec', textColor: '#b34180',
-      canvasWidth: 800, canvasHeight: 1890, maxPhotos: 3,
-      frames: [
-        { x: 160, y: 40, w: 480, h: 600 },
-        { x: 160, y: 685, w: 480, h: 600 },
-        { x: 160, y: 1310, w: 480, h: 600 }
-      ]
+      canvasWidth: 800, canvasHeight: 1890, maxPhotos: 1,
+      frames: [ { x: 198, y: 711, w: 403, h: 535 } ]
     },
     {
       id: 'template-2', name: 'Template 2 (Dark)',
@@ -29,12 +25,8 @@
       bgImage: '/assets/templates/template-2/background.png',
       stickerImage: '/assets/templates/template-2/sticker.png',
       bgColor: '#1a1a2e', textColor: '#eee',
-      canvasWidth: 800, canvasHeight: 1890, maxPhotos: 3,
-      frames: [
-        { x: 160, y: 40, w: 480, h: 600 },
-        { x: 160, y: 685, w: 480, h: 600 },
-        { x: 160, y: 1310, w: 480, h: 600 }
-      ]
+      canvasWidth: 800, canvasHeight: 1890, maxPhotos: 1,
+      frames: [ { x: 198, y: 711, w: 403, h: 535 } ]
     },
     {
       id: 'template-3', name: 'Template 3 (Retro)',
@@ -42,12 +34,8 @@
       bgImage: '/assets/templates/template-3/background.png',
       stickerImage: '/assets/templates/template-3/sticker.png',
       bgColor: '#f4e1c1', textColor: '#6b3e1f',
-      canvasWidth: 800, canvasHeight: 1890, maxPhotos: 3,
-      frames: [
-        { x: 160, y: 40, w: 480, h: 600 },
-        { x: 160, y: 685, w: 480, h: 600 },
-        { x: 160, y: 1310, w: 480, h: 600 }
-      ]
+      canvasWidth: 800, canvasHeight: 1890, maxPhotos: 1,
+      frames: [ { x: 198, y: 711, w: 403, h: 535 } ]
     },
     {
       id: 'template-4', name: 'Template 4 (Minimal)',
@@ -55,12 +43,8 @@
       bgImage: '/assets/templates/template-4/background.png',
       stickerImage: '/assets/templates/template-4/sticker.png',
       bgColor: '#ffffff', textColor: '#222',
-      canvasWidth: 800, canvasHeight: 1890, maxPhotos: 3,
-      frames: [
-        { x: 160, y: 40, w: 480, h: 600 },
-        { x: 160, y: 685, w: 480, h: 600 },
-        { x: 160, y: 1310, w: 480, h: 600 }
-      ]
+      canvasWidth: 800, canvasHeight: 1890, maxPhotos: 1,
+      frames: [ { x: 198, y: 711, w: 403, h: 535 } ]
     },
     {
       id: 'template-5', name: 'Template 5 (Canva Gradient)',
@@ -68,12 +52,8 @@
       bgImage: '/assets/templates/template-5/background.png',
       stickerImage: '/assets/templates/template-5/sticker.png',
       bgColor: '#fdebf7', textColor: '#2d3436',
-      canvasWidth: 800, canvasHeight: 1890, maxPhotos: 3,
-      frames: [
-        { x: 160, y: 40, w: 480, h: 600 },
-        { x: 160, y: 685, w: 480, h: 600 },
-        { x: 160, y: 1310, w: 480, h: 600 }
-      ]
+      canvasWidth: 800, canvasHeight: 1890, maxPhotos: 1,
+      frames: [ { x: 198, y: 711, w: 403, h: 535 } ]
     }
   ];
 
