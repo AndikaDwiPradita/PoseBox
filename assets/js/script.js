@@ -381,7 +381,7 @@
   function addPhoto(imageData) {
     const tplAPI = getTemplatesAPI();
     const template = tplAPI.getTemplate(selectedTemplateId);
-    const maxPhotos = (template && (template.maxPhotos || (template.frames || []).length)) || 3;
+    const maxPhotos = Math.min(3, (template && (Number(template.maxPhotos) || (template.frames || []).length)) || 3);
     if (photos.length >= maxPhotos) {
       alert(`Maksimal ${maxPhotos} foto!`);
       return;
@@ -408,7 +408,7 @@
 
     const tplAPI = getTemplatesAPI();
     const template = tplAPI.getTemplate(selectedTemplateId);
-    const maxPhotos = (template && (template.maxPhotos || (template.frames || []).length)) || 3;
+    const maxPhotos = Math.min(3, (template && (Number(template.maxPhotos) || (template.frames || []).length)) || 3);
     const remaining = maxPhotos - photos.length;
 
     if (remaining <= 0) {
