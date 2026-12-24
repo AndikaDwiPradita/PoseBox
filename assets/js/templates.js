@@ -74,7 +74,7 @@
         { x: 187.5, y: 735, w: 425, h: 550 },
         { x: 187.5, y: 1310, w: 425, h: 550 }
       ]
-    }
+    },
     {
       "id": "template-6",
       "name": "Template 6 (Golden Grid)",
