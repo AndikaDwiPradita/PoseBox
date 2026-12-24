@@ -1,0 +1,32 @@
+{
+  "id": "template-6",
+  "name": "Template 6 (Golden Grid)",
+  "thumbnail": "/assets/templates/template-6/thumbnail.png",
+  "bgImage": "/assets/templates/template-6/background.png",
+  "stickerImage": "/assets/templates/template-6/sticker.png",
+  "bgColor": "#fff0c9",
+  "textColor": "#7c5a18",
+  "canvasWidth": 800,
+  "canvasHeight": 1890,
+  "maxPhotos": 3,
+  "frames": [
+    {
+      "x": 161,
+      "y": 76,
+      "w": 478,
+      "h": 459
+    },
+    {
+      "x": 161,
+      "y": 635,
+      "w": 478,
+      "h": 458
+    },
+    {
+      "x": 161,
+      "y": 1192,
+      "w": 478,
+      "h": 460
+    }
+  ]
+}
