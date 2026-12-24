@@ -643,40 +643,54 @@
       showNotice('Kamera belum siap.');
       return;
     }
-    isTakingPhoto = true;
 
-    let timeLeft = selectedTimer;
-    if (countdownEl) {
-      countdownEl.style.display = 'block';
-      countdownEl.innerText = timeLeft;
+    const tplAPI = getTemplatesAPI();
+    const template = tplAPI.getTemplate(selectedTemplateId);
+    const maxPhotos = Math.min(3, (template && (Number(template.maxPhotos) || (template.frames || []).length)) || 3);
+    const remaining = maxPhotos - photos.length;
+    if (remaining <= 0) {
+      showNotice('Tiga foto sudah terisi. Hapus foto jika ingin mengambil ulang.');
+      return;
     }
 
-    const timer = setInterval(() => {
-      timeLeft--;
-      if (timeLeft > 0) {
-        if (countdownEl) countdownEl.innerText = timeLeft;
-        return;
+    isTakingPhoto = true;
+    const waitForCountdown = () => new Promise(resolve => {
+      let timeLeft = selectedTimer;
+      if (countdownEl) {
+        countdownEl.style.display = 'block';
+        countdownEl.innerText = timeLeft;
       }
-
-      clearInterval(timer);
-      if (countdownEl) countdownEl.style.display = 'none';
-
-      if (flashEnabled) {
-        const flash = document.getElementById('flash');
-        if (flash) {
-          flash.style.opacity = '1';
-          setTimeout(() => { flash.style.opacity = '0'; }, 100);
+      const timer = setInterval(() => {
+        timeLeft--;
+        if (timeLeft > 0) {
+          if (countdownEl) countdownEl.innerText = timeLeft;
+          return;
         }
-      }
-      if (soundEnabled) {
-        const shutter = document.getElementById('shutter');
-        if (shutter) {
-          shutter.currentTime = 0;
-          shutter.play().catch(() => {});
-        }
-      }
+        clearInterval(timer);
+        if (countdownEl) countdownEl.style.display = 'none';
+        resolve();
+      }, 1000);
+    });
 
-      try {
+    try {
+      for (let shot = 0; shot < remaining; shot++) {
+        await waitForCountdown();
+
+        if (flashEnabled) {
+          const flash = document.getElementById('flash');
+          if (flash) {
+            flash.style.opacity = '1';
+            setTimeout(() => { flash.style.opacity = '0'; }, 100);
+          }
+        }
+        if (soundEnabled) {
+          const shutter = document.getElementById('shutter');
+          if (shutter) {
+            shutter.currentTime = 0;
+            shutter.play().catch(() => {});
+          }
+        }
+
         const canvas = document.createElement('canvas');
         canvas.width = video.videoWidth;
         canvas.height = video.videoHeight;
@@ -688,12 +702,18 @@
         ctx.filter = video.style.filter || 'none';
         ctx.drawImage(video, 0, 0);
         addPhoto(canvas.toDataURL('image/png'));
-      } catch (e) {
-        showNotice('Gagal mengambil foto: ' + e.message);
-      } finally {
-        isTakingPhoto = false;
+
+        if (shot < remaining - 1) {
+          await new Promise(resolve => setTimeout(resolve, 700));
+        }
       }
-    }, 1000);
+      showNotice('Selesai! Tiga foto sudah mengisi strip.');
+    } catch (e) {
+      showNotice('Gagal mengambil foto: ' + e.message);
+    } finally {
+      if (countdownEl) countdownEl.style.display = 'none';
+      isTakingPhoto = false;
+    }
   }
 
   // ============================================================
