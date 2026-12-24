@@ -18,9 +18,9 @@
       bgColor: '#ffe4ec', textColor: '#b34180',
       canvasWidth: 800, canvasHeight: 1890, maxPhotos: 3,
       frames: [
-        { x: 195, y: 200, w: 410, h: 500 },
-        { x: 195, y: 725, w: 410, h: 500 },
-        { x: 195, y: 1250, w: 410, h: 500 }
+        { x: 187.5, y: 210, w: 425, h: 530 },
+        { x: 187.5, y: 765, w: 425, h: 530 },
+        { x: 187.5, y: 1320, w: 425, h: 530 }
       ]
     },
     {
@@ -31,9 +31,9 @@
       bgColor: '#1a1a2e', textColor: '#eee',
       canvasWidth: 800, canvasHeight: 1890, maxPhotos: 3,
       frames: [
-        { x: 195, y: 200, w: 410, h: 500 },
-        { x: 195, y: 725, w: 410, h: 500 },
-        { x: 195, y: 1250, w: 410, h: 500 }
+        { x: 187.5, y: 210, w: 425, h: 530 },
+        { x: 187.5, y: 765, w: 425, h: 530 },
+        { x: 187.5, y: 1320, w: 425, h: 530 }
       ]
     },
     {
@@ -44,9 +44,9 @@
       bgColor: '#f4e1c1', textColor: '#6b3e1f',
       canvasWidth: 800, canvasHeight: 1890, maxPhotos: 3,
       frames: [
-        { x: 195, y: 200, w: 410, h: 500 },
-        { x: 195, y: 725, w: 410, h: 500 },
-        { x: 195, y: 1250, w: 410, h: 500 }
+        { x: 187.5, y: 210, w: 425, h: 530 },
+        { x: 187.5, y: 765, w: 425, h: 530 },
+        { x: 187.5, y: 1320, w: 425, h: 530 }
       ]
     },
     {
@@ -57,9 +57,9 @@
       bgColor: '#ffffff', textColor: '#222',
       canvasWidth: 800, canvasHeight: 1890, maxPhotos: 3,
       frames: [
-        { x: 195, y: 200, w: 410, h: 500 },
-        { x: 195, y: 725, w: 410, h: 500 },
-        { x: 195, y: 1250, w: 410, h: 500 }
+        { x: 187.5, y: 210, w: 425, h: 530 },
+        { x: 187.5, y: 765, w: 425, h: 530 },
+        { x: 187.5, y: 1320, w: 425, h: 530 }
       ]
     },
     {
@@ -70,9 +70,9 @@
       bgColor: '#fdebf7', textColor: '#2d3436',
       canvasWidth: 800, canvasHeight: 1890, maxPhotos: 3,
       frames: [
-        { x: 195, y: 200, w: 410, h: 500 },
-        { x: 195, y: 725, w: 410, h: 500 },
-        { x: 195, y: 1250, w: 410, h: 500 }
+        { x: 187.5, y: 210, w: 425, h: 530 },
+        { x: 187.5, y: 765, w: 425, h: 530 },
+        { x: 187.5, y: 1320, w: 425, h: 530 }
       ]
     }
   ];
