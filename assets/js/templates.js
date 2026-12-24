@@ -70,13 +70,19 @@
     if (loaded) return defaultTemplates;
     try {
       const ids = await fetchJSON('/template-list.json');
+      if (!Array.isArray(ids)) throw new Error('template-list.json harus berupa array.');
+      const fallbackById = new Map(FALLBACK_TEMPLATES.map(template => [template.id, template]));
       const results = await Promise.all(
-        ids.map(async (id) => {
+        ids.filter(id => typeof id === 'string' && id.trim()).map(async (id) => {
           try {
-            return await fetchJSON(`/assets/templates/${id}/template.json`);
+            const template = await fetchJSON(`/assets/templates/${id}/template.json`);
+            if (!template || typeof template !== 'object' || !Array.isArray(template.frames)) {
+              throw new Error('Struktur template tidak valid.');
+            }
+            return template;
           } catch (e) {
-            console.warn(`Gagal memuat template ${id}:`, e.message);
-            return null;
+            console.warn(`Gagal memuat template ${id}, menggunakan fallback jika tersedia:`, e.message);
+            return fallbackById.get(id) || null;
           }
         })
       );

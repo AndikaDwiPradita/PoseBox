@@ -111,10 +111,10 @@
     }
     if (premiumMenu) {
       // premium features visible to premium/professional (and keep visible by default for demo)
-      premiumMenu.style.display = 'block';
+      premiumMenu.style.display = (role === 'premium' || role === 'professional') ? 'block' : 'none';
     }
     if (professionalMenu) {
-      professionalMenu.style.display = (role === 'professional' || role === 'premium') ? 'block' : 'none';
+      professionalMenu.style.display = role === 'professional' ? 'block' : 'none';
     }
 
     // Logout link behavior
@@ -166,7 +166,6 @@
   }
 
   function initGlobalUI() {
-    checkAuth();
     applyTheme();
     initSidebarToggle();
     updateNavbarUI();
@@ -175,31 +174,53 @@
 
   // Initialize auth state from Supabase session
   async function initAuthState() {
-    const { data: { session }, error } = await window.supabaseClient.auth.getSession();
-    
-    if (session && session.user) {
-      // Fetch user profile from profiles table
-      const { data: profile, error: profileError } = await window.supabaseClient
-        .from('profiles')
-        .select('*')
-        .eq('id', session.user.id)
-        .single();
-      
-      // Merge session user with profile data
-      const user = {
-        id: session.user.id,
-        email: session.user.email,
-        avatar_url: profile?.avatar_url || '/assets/img/default-avatar.png',
-        role: profile?.role || 'free',
-        ...profile
-      };
-      
-      localStorage.setItem('user', JSON.stringify(user));
-    } else {
+    try {
+      if (!window.supabaseClient?.auth) {
+        console.error('Supabase client belum tersedia.');
+        initGlobalUI();
+        checkAuth();
+        return;
+      }
+
+      const { data, error } = await window.supabaseClient.auth.getSession();
+      if (error) throw error;
+      const session = data?.session;
+
+      if (session?.user) {
+        let profile = null;
+        try {
+          const result = await window.supabaseClient
+            .from('profiles')
+            .select('*')
+            .eq('id', session.user.id)
+            .maybeSingle();
+          if (result.error) console.warn('Gagal memuat profil:', result.error.message);
+          profile = result.data || null;
+        } catch (profileError) {
+          console.warn('Gagal memuat profil:', profileError);
+        }
+
+        const user = {
+          ...(profile || {}),
+          id: session.user.id,
+          email: session.user.email,
+          avatar_url: profile?.avatar_url || '/assets/img/default-avatar.png',
+          role: profile?.role || 'free'
+        };
+        localStorage.setItem('user', JSON.stringify(user));
+      } else {
+        localStorage.removeItem('user');
+      }
+
+      // Only redirect after Supabase has restored the persisted session.
+      initGlobalUI();
+      checkAuth();
+    } catch (error) {
+      console.error('Gagal memulihkan sesi Supabase:', error);
       localStorage.removeItem('user');
+      initGlobalUI();
+      checkAuth();
     }
-    
-    initGlobalUI();
   }
 
   // Set user in localStorage and update UI (called after login/register)
@@ -225,9 +246,6 @@
     initAuthState,
     setUser
   };
-
-  // Panggil checkAuth secara langsung agar redirect terjadi SECEPATNYA sebelum render
-  checkAuth();
 
   // Auto initialize auth state saat DOM ready
   if (document.readyState === 'loading') {

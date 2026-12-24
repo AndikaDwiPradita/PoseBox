@@ -622,6 +622,7 @@
         id: Date.now(),
         data: resultCanvas.toDataURL('image/png'),
         templateId: selectedTemplateId,
+        photoCount: photos.length,
         createdAt: new Date().toISOString()
       });
       localStorage.setItem('savedStrips', JSON.stringify(strips.slice(0, 30)));

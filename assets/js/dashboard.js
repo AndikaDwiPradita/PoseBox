@@ -33,7 +33,10 @@
     // ===== Statistik (dari localStorage) =====
     const strips = safeParse(localStorage.getItem('savedStrips'), []);
     const totalStrips = strips.length;
-    const totalPhotos = strips.length * 3;
+    const totalPhotos = strips.reduce((sum, strip) => {
+      const count = Number(strip?.photoCount ?? strip?.photos?.length ?? 1);
+      return sum + (Number.isFinite(count) && count > 0 ? count : 1);
+    }, 0);
 
     const totalStripsEl = document.getElementById('totalStrips');
     const totalPhotosEl = document.getElementById('totalPhotos');
@@ -51,13 +54,22 @@
       if (activities.length === 0) {
         activityList.innerHTML = '<p style="color:#999;text-align:center;padding:12px 0;">Belum ada aktivitas</p>';
       } else {
-        activityList.innerHTML = activities.map(act => `
-          <div class="activity-item">
-            <div class="icon">${act.icon || '📸'}</div>
-            <div class="text">${act.text || 'Membuat strip baru'}</div>
-            <div class="time">${act.time || 'Baru saja'}</div>
-          </div>
-        `).join('');
+        activityList.replaceChildren();
+        activities.forEach(act => {
+          const item = document.createElement('div');
+          item.className = 'activity-item';
+          const icon = document.createElement('div');
+          icon.className = 'icon';
+          icon.textContent = act.icon || '📸';
+          const label = document.createElement('div');
+          label.className = 'text';
+          label.textContent = act.text || 'Membuat strip baru';
+          const time = document.createElement('div');
+          time.className = 'time';
+          time.textContent = act.time || 'Baru saja';
+          item.append(icon, label, time);
+          activityList.appendChild(item);
+        });
       }
     }
   }
