@@ -381,7 +381,7 @@
   function addPhoto(imageData) {
     const tplAPI = getTemplatesAPI();
     const template = tplAPI.getTemplate(selectedTemplateId);
-    const maxPhotos = Math.min(3, (template && (Number(template.maxPhotos) || (template.frames || []).length)) || 3);
+    const maxPhotos = Math.max(1, (template && (Number(template.maxPhotos) || (template.frames || []).length)) || 3);
     if (photos.length >= maxPhotos) {
       alert(`Maksimal ${maxPhotos} foto!`);
       return;
@@ -408,7 +408,7 @@
 
     const tplAPI = getTemplatesAPI();
     const template = tplAPI.getTemplate(selectedTemplateId);
-    const maxPhotos = Math.min(3, (template && (Number(template.maxPhotos) || (template.frames || []).length)) || 3);
+    const maxPhotos = Math.max(1, (template && (Number(template.maxPhotos) || (template.frames || []).length)) || 3);
     const remaining = maxPhotos - photos.length;
 
     if (remaining <= 0) {
@@ -646,10 +646,10 @@
 
     const tplAPI = getTemplatesAPI();
     const template = tplAPI.getTemplate(selectedTemplateId);
-    const maxPhotos = Math.min(3, (template && (Number(template.maxPhotos) || (template.frames || []).length)) || 3);
+    const maxPhotos = Math.max(1, (template && (Number(template.maxPhotos) || (template.frames || []).length)) || 3);
     const remaining = maxPhotos - photos.length;
     if (remaining <= 0) {
-      showNotice('Tiga foto sudah terisi. Hapus foto jika ingin mengambil ulang.');
+      showNotice(`${maxPhotos} foto sudah terisi. Hapus foto jika ingin mengambil ulang.`);
       return;
     }
 
@@ -707,7 +707,7 @@
           await new Promise(resolve => setTimeout(resolve, 700));
         }
       }
-      showNotice('Selesai! Tiga foto sudah mengisi strip.');
+      showNotice(`Selesai! ${photos.length} foto sudah mengisi strip.`);
     } catch (e) {
       showNotice('Gagal mengambil foto: ' + e.message);
     } finally {
