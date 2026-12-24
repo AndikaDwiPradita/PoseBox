@@ -22,7 +22,7 @@ host.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xe5f5ff, 0x88785c, 2));
 const sun = new THREE.DirectionalLight(0xffe1b4, 3);
 sun.position.set(-9, 16, 8); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); scene.add(sun);
-scene.add(new THREE.DirectionalLight(0xa6cfff, 1).position.set(8, 7, -8).target);
+const fill = new THREE.DirectionalLight(0xa6cfff, 1); fill.position.set(8, 7, -8); scene.add(fill);
 
 const material = (c: string) => new THREE.MeshStandardMaterial({ color: c, roughness: 1, flatShading: true });
 function meshBox(parent: THREE.Object3D, size: [number,number,number], color: string, pos: [number,number,number]) {
