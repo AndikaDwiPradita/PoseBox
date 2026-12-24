@@ -18,7 +18,7 @@
       bgColor: '#ffe4ec', textColor: '#b34180',
       canvasWidth: 800, canvasHeight: 1890, maxPhotos: 3,
       frames: [
-        { x: 160, y: 20, w: 480, h: 600 },
+        { x: 160, y: 40, w: 480, h: 600 },
         { x: 160, y: 645, w: 480, h: 600 },
         { x: 160, y: 1270, w: 480, h: 600 }
       ]
@@ -31,7 +31,7 @@
       bgColor: '#1a1a2e', textColor: '#eee',
       canvasWidth: 800, canvasHeight: 1890, maxPhotos: 3,
       frames: [
-        { x: 160, y: 20, w: 480, h: 600 },
+        { x: 160, y: 40, w: 480, h: 600 },
         { x: 160, y: 645, w: 480, h: 600 },
         { x: 160, y: 1270, w: 480, h: 600 }
       ]
@@ -44,7 +44,7 @@
       bgColor: '#f4e1c1', textColor: '#6b3e1f',
       canvasWidth: 800, canvasHeight: 1890, maxPhotos: 3,
       frames: [
-        { x: 160, y: 20, w: 480, h: 600 },
+        { x: 160, y: 40, w: 480, h: 600 },
         { x: 160, y: 645, w: 480, h: 600 },
         { x: 160, y: 1270, w: 480, h: 600 }
       ]
@@ -57,7 +57,7 @@
       bgColor: '#ffffff', textColor: '#222',
       canvasWidth: 800, canvasHeight: 1890, maxPhotos: 3,
       frames: [
-        { x: 160, y: 20, w: 480, h: 600 },
+        { x: 160, y: 40, w: 480, h: 600 },
         { x: 160, y: 645, w: 480, h: 600 },
         { x: 160, y: 1270, w: 480, h: 600 }
       ]
@@ -70,7 +70,7 @@
       bgColor: '#fdebf7', textColor: '#2d3436',
       canvasWidth: 800, canvasHeight: 1890, maxPhotos: 3,
       frames: [
-        { x: 160, y: 20, w: 480, h: 600 },
+        { x: 160, y: 40, w: 480, h: 600 },
         { x: 160, y: 645, w: 480, h: 600 },
         { x: 160, y: 1270, w: 480, h: 600 }
       ]
