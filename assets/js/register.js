@@ -13,8 +13,6 @@ document.getElementById('registerForm')?.addEventListener('submit', async (event
 
   const captchaToken = window.PBCaptcha?.getToken();
   if (!captchaToken) return alert('Selesaikan verifikasi keamanan terlebih dahulu.');
-  const captchaToken = window.PBCaptcha?.getToken();
-  if (!captchaToken) return alert('Selesaikan verifikasi keamanan terlebih dahulu.');
   const button = event.currentTarget.querySelector('button[type="submit"]');
   if (button) button.disabled = true;
   try {
