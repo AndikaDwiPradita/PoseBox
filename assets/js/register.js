@@ -10,6 +10,8 @@ document.getElementById('registerForm')?.addEventListener('submit', async (event
   if (password !== confirmation) return alert('Konfirmasi password tidak cocok.');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return alert('Masukkan alamat email yang valid.');
 
+  const captchaToken = window.PBCaptcha?.getToken();
+  if (!captchaToken) return alert('Selesaikan verifikasi keamanan terlebih dahulu.');
   const button = event.currentTarget.querySelector('button[type="submit"]');
   if (button) button.disabled = true;
   try {
