@@ -6,10 +6,13 @@ document.getElementById('registerForm')?.addEventListener('submit', async (event
   const password = document.getElementById('password').value;
   const confirmation = document.getElementById('password_confirmation').value;
   if (!name || !email || !password || !confirmation) return alert('Semua field wajib diisi.');
+  if (document.getElementById('website')?.value) return;
   if (password.length < 8) return alert('Password minimal 8 karakter.');
   if (password !== confirmation) return alert('Konfirmasi password tidak cocok.');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return alert('Masukkan alamat email yang valid.');
 
+  const captchaToken = window.PBCaptcha?.getToken();
+  if (!captchaToken) return alert('Selesaikan verifikasi keamanan terlebih dahulu.');
   const captchaToken = window.PBCaptcha?.getToken();
   if (!captchaToken) return alert('Selesaikan verifikasi keamanan terlebih dahulu.');
   const button = event.currentTarget.querySelector('button[type="submit"]');
@@ -20,6 +23,7 @@ document.getElementById('registerForm')?.addEventListener('submit', async (event
       password,
       options: {
         data: { display_name: name },
+        captchaToken,
         emailRedirectTo: location.origin + '/pages/auth/login.html'
       }
     });
@@ -35,6 +39,7 @@ document.getElementById('registerForm')?.addEventListener('submit', async (event
   } catch (error) {
     alert('Registrasi gagal: ' + error.message);
   } finally {
+    window.PBCaptcha?.reset();
     if (button) button.disabled = false;
   }
 });
