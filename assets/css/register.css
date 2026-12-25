@@ -227,3 +227,7 @@ form button:hover {
 @media screen and (max-width: 500px) {
   .container { font-size: 14px; }
 }
+
+/* Cloudflare Turnstile and registration honeypot */
+.captcha-wrap { display: flex; justify-content: center; width: 100%; margin: 0.35em 0 0.75em; }
+.hp-field { position: absolute !important; left: -10000px !important; width: 1px !important; height: 1px !important; overflow: hidden !important; }

@@ -37,10 +37,12 @@ document.getElementById('loginForm')?.addEventListener('submit', async (event) =
   if (!email || !password) return alert('Email dan password wajib diisi.');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return alert('Masukkan alamat email yang valid.');
 
+  const captchaToken = window.PBCaptcha?.getToken();
+  if (!captchaToken) return alert('Selesaikan verifikasi keamanan terlebih dahulu.');
   const button = event.currentTarget.querySelector('button[type="submit"]');
   if (button) button.disabled = true;
   try {
-    const { data, error } = await window.supabaseClient.auth.signInWithPassword({ email, password });
+    const { data, error } = await window.supabaseClient.auth.signInWithPassword({ email, password, options: { captchaToken } });
     if (error) throw error;
     await window.PBAuth.loadCurrentUser(data.user);
     const requested = new URLSearchParams(location.search).get('redirect') || '/index.html';
@@ -49,6 +51,7 @@ document.getElementById('loginForm')?.addEventListener('submit', async (event) =
   } catch (error) {
     alert('Login gagal: ' + error.message);
   } finally {
+    window.PBCaptcha?.reset();
     if (button) button.disabled = false;
   }
 });
@@ -61,13 +64,21 @@ document.getElementById('forgotPassword')?.addEventListener('click', async (even
   event.preventDefault();
   const email = (usernameRef?.value || '').trim().toLowerCase();
   if (!email) return alert('Isi email terlebih dahulu, lalu klik Forgot Password.');
+  const captchaToken = window.PBCaptcha?.getToken();
+  if (!captchaToken) return alert('Selesaikan verifikasi keamanan terlebih dahulu.');
+  const link = event.currentTarget;
+  link.setAttribute('aria-disabled', 'true');
   try {
     const { error } = await window.supabaseClient.auth.resetPasswordForEmail(email, {
-      redirectTo: location.origin + '/pages/auth/reset-password.html'
+      redirectTo: location.origin + '/pages/auth/reset-password.html',
+      captchaToken
     });
     if (error) throw error;
     alert('Link reset password telah dikirim jika email tersebut terdaftar.');
   } catch (error) {
     alert('Gagal mengirim link reset password: ' + error.message);
+  } finally {
+    window.PBCaptcha?.reset();
+    link.removeAttribute('aria-disabled');
   }
 });
